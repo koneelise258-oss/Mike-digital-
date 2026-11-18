@@ -3284,7 +3284,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                       }
                     />
                     <FieldInput
-                      label="Numéro WhatsApp (sans +, ex. 33612345678 — vide = masqué)"
+                      label="Bouton flottant WhatsApp public (sans +, ex. 33612345678 — laisser vide pour ne rien montrer aux visiteurs)"
                       value={draft.content.footer.whatsapp}
                       onChange={(val) =>
                         updateDraft((p) => ({

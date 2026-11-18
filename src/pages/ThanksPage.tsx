@@ -1,9 +1,7 @@
 import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { Mail, MessageCircle } from "lucide-react";
-import { useSiteConfig } from "../context/SiteConfigContext";
-import { mailtoUrl, whatsappUrl, type Channel } from "../lib/wizard";
+import type { Channel } from "../lib/wizard";
 
 interface ThanksState {
   ref: string;
@@ -17,7 +15,6 @@ export default function ThanksPage() {
   const state = location.state as ThanksState | null;
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const { footer } = useSiteConfig().content;
 
   useEffect(() => {
     if (!state) navigate("/commencer", { replace: true });
@@ -72,36 +69,6 @@ export default function ThanksPage() {
             Ta référence :{" "}
             <span className="font-semibold text-[#0E0E10] tabular-nums">{state.ref}</span>
           </p>
-
-          {state.channel === "whatsapp" && footer.whatsapp && (
-            <div className="mb-6">
-              <a
-                href={whatsappUrl(footer.whatsapp, state.message)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-touch inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0E0E10] text-white text-[15px] font-semibold px-7 py-3.5"
-              >
-                <MessageCircle size={18} aria-hidden="true" /> Envoyer aussi sur WhatsApp
-              </a>
-              <p className="mt-2 text-xs text-[#6B6B72]">
-                Ton message est déjà prêt : il te reste à appuyer sur « Envoyer ».
-              </p>
-            </div>
-          )}
-
-          {state.channel === "email" && footer.email && (
-            <div className="mb-6">
-              <a
-                href={mailtoUrl(footer.email, `Demande de site ${state.ref}`, state.message)}
-                className="btn-touch inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0E0E10] text-white text-[15px] font-semibold px-7 py-3.5"
-              >
-                <Mail size={18} aria-hidden="true" /> Envoyer aussi par e-mail
-              </a>
-              <p className="mt-2 text-xs text-[#6B6B72]">
-                Ton message est déjà prêt : il te reste à appuyer sur « Envoyer ».
-              </p>
-            </div>
-          )}
 
           <ol className="text-left max-w-sm mx-auto mb-8 space-y-3 text-[15px] text-[#0E0E10]">
             <li className="flex gap-3">

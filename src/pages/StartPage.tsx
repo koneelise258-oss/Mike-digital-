@@ -9,7 +9,6 @@ import {
   ASSETS,
   BUDGETS,
   CATEGORIES,
-  CHANNELS,
   DEADLINES,
   EMPTY_DRAFT,
   PRODUCT_COUNTS,
@@ -21,12 +20,9 @@ import {
   clearDraft,
   labelOf,
   loadDraft,
-  mailtoUrl,
   makeRef,
   saveDraft,
   siteTypeLabel,
-  whatsappUrl,
-  type Channel,
   type Option,
   type WizardData,
 } from "../lib/wizard";
@@ -183,7 +179,6 @@ function Chip({
 
 export default function StartPage() {
   const { content } = useSiteConfig();
-  const { footer } = content;
   const tiers = content.offers.tiers;
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -196,7 +191,6 @@ export default function StartPage() {
   const [touched, setTouched] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [fallbackMessage, setFallbackMessage] = useState("");
   const autoRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -265,16 +259,6 @@ export default function StartPage() {
       };
     });
 
-  const channelOptions = CHANNELS.filter(
-    (c) =>
-      c.id === "admin" ||
-      (c.id === "whatsapp" && Boolean(footer.whatsapp)) ||
-      (c.id === "email" && Boolean(footer.email))
-  );
-  const channel: Channel = channelOptions.some((c) => c.id === data.channel)
-    ? data.channel
-    : "admin";
-
   const resolvedOfferLabel =
     data.offerId === "autre"
       ? data.offerOther.trim()
@@ -291,7 +275,7 @@ export default function StartPage() {
     const ref = makeRef();
     const offerLabel = resolvedOfferLabel;
     const message = buildLeadMessage(data, ref, offerLabel);
-    const state = { ref, name: data.name.trim(), channel, message };
+    const state = { ref, name: data.name.trim(), channel: "admin" as const, message };
 
     if (data.website) {
       navigate("/merci", { state });
@@ -301,7 +285,7 @@ export default function StartPage() {
     setSending(true);
     setError("");
     try {
-      await submitLead({
+      const leadPayload = {
         ref,
         name: data.name,
         contact: data.contact,
@@ -314,14 +298,15 @@ export default function StartPage() {
         assets: data.assets.map((a) => labelOf(ASSETS, a)),
         budget: labelOf(BUDGETS, data.budget),
         deadline: labelOf(DEADLINES, data.deadline),
-        channel,
-      });
+        channel: "admin" as const,
+      };
+
+      await submitLead(leadPayload);
       clearDraft();
       navigate("/merci", { state });
     } catch {
-      setFallbackMessage(message);
       setError(
-        "L’envoi n’a pas abouti. Vérifie ta connexion et réessaie, ou envoie ta demande directement :"
+        "L’envoi n’a pas abouti pour le moment. Vérifie ta connexion et réessaie dans quelques secondes."
       );
     } finally {
       setSending(false);
@@ -635,23 +620,6 @@ export default function StartPage() {
                 </div>
               ))}
             </dl>
-            <div>
-              <p className="text-sm font-semibold mb-3">
-                Comment veux-tu nous envoyer ta demande ?
-              </p>
-              <motion.div variants={listVariants} initial="enter" animate="center" className="grid gap-3">
-                {channelOptions.map((c) => (
-                  <Choice
-                    key={c.id}
-                    icon={c.icon}
-                    label={c.label}
-                    hint={c.hint}
-                    selected={channel === c.id}
-                    onClick={() => set("channel", c.id)}
-                  />
-                ))}
-              </motion.div>
-            </div>
             <label className="flex items-start gap-3 text-sm text-[#0E0E10] cursor-pointer">
               <input
                 type="checkbox"
@@ -740,26 +708,6 @@ export default function StartPage() {
                 className="mb-3 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
               >
                 <p>{error}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {footer.whatsapp && (
-                    <a
-                      href={whatsappUrl(footer.whatsapp, fallbackMessage)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-touch inline-flex items-center rounded-full bg-[#0E0E10] px-4 text-white text-sm font-medium"
-                    >
-                      WhatsApp
-                    </a>
-                  )}
-                  {footer.email && (
-                    <a
-                      href={mailtoUrl(footer.email, "Nouvelle demande de site", fallbackMessage)}
-                      className="btn-touch inline-flex items-center rounded-full bg-[#0E0E10] px-4 text-white text-sm font-medium"
-                    >
-                      E-mail
-                    </a>
-                  )}
-                </div>
               </div>
             )}
             <div className="flex items-center justify-between gap-3">
