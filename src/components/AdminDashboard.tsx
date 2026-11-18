@@ -1,8 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from "firebase/auth";
+import firebaseConfig from "../../firebase-applet-config.json";
 import {
   AlertCircle,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   Briefcase,
   Check,
   CheckCircle2,
@@ -28,6 +38,7 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  DEFAULT_OFFER_TIERS,
   DEFAULT_SITE_CONFIG,
   type LogoStyleConfig,
   type SiteConfigData,
@@ -114,7 +125,49 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
     user?.emailVerified === true &&
     user?.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL.toLowerCase();
 
+  const isInIframe = useMemo(() => {
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  }, []);
+
+  const formatAuthError = (err: unknown): string => {
+    const code =
+      typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code?: unknown }).code ?? "")
+        : "";
+    const host = typeof window !== "undefined" ? window.location.hostname : "";
+
+    if (code === "auth/unauthorized-domain") {
+      return `Domaine non autorisé (${host}). Dans Firebase Console → Authentication → Paramètres → Domaines autorisés, ajoute « ${host} ».`;
+    }
+    if (code === "auth/popup-blocked") {
+      return "Le navigateur a bloqué le popup Google. Autorise les popups pour ce site ou utilise la connexion par redirection ci-dessous.";
+    }
+    if (code === "auth/operation-not-supported-in-this-environment") {
+      return "Ce navigateur bloque les popups dans ce contexte. Essaie la connexion par redirection ou ouvre le site dans Chrome/Safari.";
+    }
+    if (code === "auth/network-request-failed") {
+      return "Erreur réseau lors de la connexion Google. Vérifie ta connexion Internet.";
+    }
+    return code
+      ? `Connexion Google impossible (${code}). Vérifie que les popups et cookies tiers sont autorisés.`
+      : "Connexion Google impossible. Vérifie que les popups sont autorisés.";
+  };
+
   useEffect(() => {
+    getRedirectResult(auth).catch((err) => {
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code?: unknown }).code ?? "")
+          : "";
+      if (code && code !== "auth/popup-closed-by-user") {
+        setAuthError(formatAuthError(err));
+      }
+    });
+
     const unsub = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthLoading(false);
@@ -162,11 +215,25 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "";
-      if (!msg.includes("popup-closed-by-user")) {
-        setAuthError("Connexion Google impossible. Vérifie que les popups sont autorisés.");
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code?: unknown }).code ?? "")
+          : "";
+      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+        setAuthError(formatAuthError(err));
       }
     } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleGoogleRedirectSignIn = async () => {
+    setSigningIn(true);
+    setAuthError("");
+    try {
+      await signInWithRedirect(auth, googleProvider);
+    } catch (err) {
+      setAuthError(formatAuthError(err));
       setSigningIn(false);
     }
   };
@@ -327,9 +394,22 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
           </p>
 
           {authError && (
-            <div className="mb-5 rounded-2xl bg-red-50 border border-red-200 p-3.5 flex items-start gap-2.5 text-xs text-red-700">
-              <AlertCircle size={16} className="shrink-0 mt-0.5" />
-              <span>{authError}</span>
+            <div className="mb-5 rounded-2xl bg-red-50 border border-red-200 p-3.5 space-y-2 text-xs text-red-700">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                <span>{authError}</span>
+              </div>
+              {authError.includes("Domaine non autorisé") && (
+                <a
+                  href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold underline text-red-800 pl-6"
+                >
+                  <span>Ouvrir Firebase Domaines autorisés</span>
+                  <ExternalLink size={12} />
+                </a>
+              )}
             </div>
           )}
 
@@ -342,6 +422,17 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
             >
               <span>{signingIn ? "Connexion en cours..." : "Continuer avec Google"}</span>
             </button>
+
+            {!isInIframe && (
+              <button
+                type="button"
+                onClick={handleGoogleRedirectSignIn}
+                disabled={signingIn}
+                className="btn-touch w-full rounded-full border border-black/12 bg-white hover:border-black/25 disabled:opacity-60 text-[#0E0E10] text-xs font-medium px-6 py-3 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <span>Le popup bloque ? Se connecter par redirection Google</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -1773,43 +1864,207 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                       }))
                     }
                   />
+
+                  <label className="flex items-start gap-3 pt-2 border-t border-black/6 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={draft.content.offers.showLocalCurrency !== false}
+                      onChange={(e) =>
+                        updateDraft((p) => ({
+                          ...p,
+                          content: {
+                            ...p.content,
+                            offers: {
+                              ...p.content.offers,
+                              showLocalCurrency: e.target.checked,
+                            },
+                          },
+                        }))
+                      }
+                      className="mt-0.5 h-4 w-4 accent-[#3B5BFF] shrink-0"
+                    />
+                    <span className="text-xs text-[#0E0E10] leading-relaxed">
+                      <span className="font-semibold block">
+                        Afficher automatiquement le prix converti dans la monnaie du pays du visiteur
+                      </span>
+                      <span className="text-[#6B6B72]">
+                        Le tarif principal reste tel qu'il est saisi (ex. 50 €, 90 €, 450 €), et
+                        l'équivalent local (ex. FCFA, $ USD, CAD…) s'affiche en dessous selon le pays.
+                      </span>
+                    </span>
+                  </label>
                 </section>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <section className="bg-white border border-black/8 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#0E0E10]">
+                      Formules affichées ({draft.content.offers.tiers.length})
+                    </h2>
+                    <p className="text-xs text-[#6B6B72]">
+                      Ajoute, réorganise, supprime ou modifie chaque formule et ses avantages.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDraft((p) => ({
+                          ...p,
+                          content: {
+                            ...p.content,
+                            offers: {
+                              ...p.content.offers,
+                              title: "Quatre formules simples, sans jargon technique.",
+                              subtitle:
+                                "Tarifs de base clairs (ajustables selon tes demandes spécifiques). Design, mise en ligne et accompagnement inclus pour démarrer sereinement.",
+                              showLocalCurrency: true,
+                              tiers: structuredClone(DEFAULT_OFFER_TIERS),
+                            },
+                          },
+                        }))
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F5F2] hover:bg-black/8 text-[#0E0E10] text-xs font-medium px-3.5 py-2 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw size={13} />
+                      <span>Charger les 4 formules (50 € · 90 € · 250 € · 450 €)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDraft((p) => ({
+                          ...p,
+                          content: {
+                            ...p.content,
+                            offers: {
+                              ...p.content.offers,
+                              tiers: [
+                                ...p.content.offers.tiers,
+                                {
+                                  id: `formule_${Date.now()}`,
+                                  name: "Nouvelle formule",
+                                  subtitle: "Description courte de la formule.",
+                                  price: "120 €",
+                                  delivery: "Livré en 5 à 7 jours",
+                                  features: [
+                                    "Avantage principal inclus",
+                                    "Adapté mobile et ordinateur",
+                                  ],
+                                  cta: "Choisir cette formule",
+                                  featured: false,
+                                },
+                              ],
+                            },
+                          },
+                        }))
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#3B5BFF] hover:bg-[#2c4ae6] text-white text-xs font-semibold px-4 py-2 transition-colors cursor-pointer"
+                    >
+                      <Plus size={14} />
+                      <span>Ajouter une formule</span>
+                    </button>
+                  </div>
+                </section>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {draft.content.offers.tiers.map((tier, idx) => (
                     <section
                       key={tier.id}
                       className="bg-white border border-black/8 rounded-2xl p-5 space-y-3.5"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#0E0E10]">
-                          Formule {idx + 1}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateDraft((p) => ({
-                              ...p,
-                              content: {
-                                ...p.content,
-                                offers: {
-                                  ...p.content.offers,
-                                  tiers: p.content.offers.tiers.map((t, i) => ({
-                                    ...t,
-                                    featured: i === idx,
-                                  })),
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-[#0E0E10]">
+                            Formule {idx + 1}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            aria-label="Monter la formule"
+                            onClick={() =>
+                              updateDraft((p) => {
+                                if (idx === 0) return p;
+                                const tiers = [...p.content.offers.tiers];
+                                [tiers[idx - 1], tiers[idx]] = [tiers[idx], tiers[idx - 1]];
+                                return {
+                                  ...p,
+                                  content: { ...p.content, offers: { ...p.content.offers, tiers } },
+                                };
+                              })
+                            }
+                            className="p-1 rounded-full bg-[#F6F5F2] text-[#6B6B72] hover:text-[#0E0E10] disabled:opacity-35 cursor-pointer"
+                          >
+                            <ArrowUp size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === draft.content.offers.tiers.length - 1}
+                            aria-label="Descendre la formule"
+                            onClick={() =>
+                              updateDraft((p) => {
+                                const tiers = [...p.content.offers.tiers];
+                                if (idx >= tiers.length - 1) return p;
+                                [tiers[idx], tiers[idx + 1]] = [tiers[idx + 1], tiers[idx]];
+                                return {
+                                  ...p,
+                                  content: { ...p.content, offers: { ...p.content.offers, tiers } },
+                                };
+                              })
+                            }
+                            className="p-1 rounded-full bg-[#F6F5F2] text-[#6B6B72] hover:text-[#0E0E10] disabled:opacity-35 cursor-pointer"
+                          >
+                            <ArrowDown size={12} />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateDraft((p) => ({
+                                ...p,
+                                content: {
+                                  ...p.content,
+                                  offers: {
+                                    ...p.content.offers,
+                                    tiers: p.content.offers.tiers.map((t, i) => ({
+                                      ...t,
+                                      featured: i === idx ? !t.featured : false,
+                                    })),
+                                  },
                                 },
-                              },
-                            }))
-                          }
-                          className={`text-[11px] font-medium px-2.5 py-1 rounded-full cursor-pointer ${
-                            tier.featured
-                              ? "bg-[#3B5BFF] text-white"
-                              : "bg-[#F6F5F2] text-[#6B6B72] hover:text-[#0E0E10]"
-                          }`}
-                        >
-                          {tier.featured ? "Mise en avant (Verre)" : "Mettre en avant"}
-                        </button>
+                              }))
+                            }
+                            className={`text-[11px] font-medium px-2.5 py-1 rounded-full cursor-pointer ${
+                              tier.featured
+                                ? "bg-[#3B5BFF] text-white"
+                                : "bg-[#F6F5F2] text-[#6B6B72] hover:text-[#0E0E10]"
+                            }`}
+                          >
+                            {tier.featured ? "Mise en avant (Verre)" : "Mettre en avant"}
+                          </button>
+
+                          {draft.content.offers.tiers.length > 1 && (
+                            <button
+                              type="button"
+                              aria-label="Supprimer cette formule"
+                              onClick={() =>
+                                updateDraft((p) => ({
+                                  ...p,
+                                  content: {
+                                    ...p.content,
+                                    offers: {
+                                      ...p.content.offers,
+                                      tiers: p.content.offers.tiers.filter((_, i) => i !== idx),
+                                    },
+                                  },
+                                }))
+                              }
+                              className="p-1.5 rounded-full text-[#6B6B72] hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <FieldInput
@@ -1844,7 +2099,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <FieldInput
-                          label="Prix"
+                          label="Prix (ex. 50 €, 90 €, 450 € ou 90 $)"
                           value={tier.price}
                           onChange={(val) =>
                             updateDraft((p) => {

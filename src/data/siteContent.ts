@@ -126,6 +126,7 @@ export interface SiteEditorContent {
     eyebrow: string;
     title: string;
     subtitle: string;
+    showLocalCurrency?: boolean;
     tiers: OfferTier[];
   };
   portfolio: {
@@ -186,6 +187,69 @@ export interface SiteConfigData {
   logoHeight: number;
   content: SiteEditorContent;
 }
+
+export const DEFAULT_OFFER_TIERS: OfferTier[] = [
+  {
+    id: "vitrine",
+    name: "Site Vitrine Particulier",
+    subtitle: "Le site vitrine normal pour particuliers, avec demandes envoyées sur WhatsApp.",
+    price: "50 €",
+    delivery: "Livré en 3 à 5 jours",
+    features: [
+      "Site vitrine simple pour présenter ton activité",
+      "Boutons d'action & messages envoyés sur WhatsApp",
+      "Affichage adapté mobile et ordinateur",
+      "Tarif de base ajustable selon ta demande",
+    ],
+    cta: "Choisir Vitrine 50 €",
+    featured: false,
+  },
+  {
+    id: "descriptive",
+    name: "Formule Descriptive",
+    subtitle: "Pour présenter tes produits ou services en détail avec fiches et tarifs clairs.",
+    price: "90 €",
+    delivery: "Livré en 5 à 7 jours",
+    features: [
+      "Pages et fiches descriptives détaillées",
+      "Galerie photos, prix et infos par article",
+      "Formulaire de demande + contact WhatsApp",
+      "Tarif de base évolutif selon le besoin",
+    ],
+    cta: "Choisir Descriptive 90 €",
+    featured: false,
+  },
+  {
+    id: "ecommerce",
+    name: "Formule Professionnelle",
+    subtitle: "Pour les vendeurs et pros qui veulent un site complet prêt à convertir.",
+    price: "250 €",
+    delivery: "Livré en 7 à 10 jours",
+    features: [
+      "Catalogue structuré + panier & commande fluide",
+      "Paiement en ligne ou validation de commande rapide",
+      "Lien prêt pour ta bio Instagram, TikTok & WhatsApp",
+      "Formation prise en main + suivi 30 jours inclus",
+    ],
+    cta: "Choisir Professionnelle",
+    featured: true,
+  },
+  {
+    id: "sur-mesure",
+    name: "Formule Premium",
+    subtitle: "La formule la plus complète pour les marques établies et besoins avancés.",
+    price: "450 €",
+    delivery: "Livré en 10 à 14 jours",
+    features: [
+      "Design & parcours 100 % sur mesure",
+      "Catalogue étendu, codes promo & fidélité",
+      "Connexions avancées (livraison, facturation, outils)",
+      "Accompagnement prioritaire de A à Z",
+    ],
+    cta: "Choisir Premium 450 €",
+    featured: false,
+  },
+];
 
 export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   brand: "Mike Digital",
@@ -305,57 +369,11 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
     },
     offers: {
       eyebrow: "Offres transparentes",
-      title: "Trois formules simples, sans jargon technique.",
+      title: "Quatre formules simples, sans jargon technique.",
       subtitle:
-        "Tout est inclus pour démarrer sereinement : design, mise en ligne, nom de domaine configuré et formation vidéo pour gérer tes produits.",
-      tiers: [
-        {
-          id: "vitrine",
-          name: "Site Vitrine",
-          subtitle: "Pour présenter ton activité et recevoir des demandes qualifiées.",
-          price: "490 €",
-          delivery: "Livré en 5 à 7 jours",
-          features: [
-            "Design sur mesure jusqu'à 5 sections",
-            "Présentation claire de tes services ou produits",
-            "Bouton WhatsApp & formulaire de contact",
-            "Optimisé mobile et référencement Google",
-          ],
-          cta: "Choisir Site Vitrine",
-          featured: false,
-        },
-        {
-          id: "ecommerce",
-          name: "Boutique E-commerce",
-          subtitle: "La formule favorite des vendeurs Instagram & TikTok.",
-          price: "890 €",
-          delivery: "Livré en 7 à 10 jours",
-          features: [
-            "Catalogue complet (jusqu'à 50 produits configurés)",
-            "Panier fluide + paiement en ligne sécurisé",
-            "Gestion simple des stocks et commandes",
-            "Lien prêt pour ta bio Instagram, TikTok & WhatsApp",
-            "Formation 1-à-1 + 30 jours de suivi inclus",
-          ],
-          cta: "Lancer ma boutique",
-          featured: true,
-        },
-        {
-          id: "sur-mesure",
-          name: "Croissance & Sur-mesure",
-          subtitle: "Pour les marques établies avec besoins spécifiques.",
-          price: "Sur devis",
-          delivery: "Délai selon projet",
-          features: [
-            "Catalogue étendu et fiches produits avancées",
-            "Relance panier, codes promo & fidélité",
-            "Connexion comptabilité, livraison ou ERP",
-            "Accompagnement mensuel prioritaire",
-          ],
-          cta: "Demander un devis",
-          featured: false,
-        },
-      ],
+        "Tarifs de base clairs (ajustables selon tes demandes spécifiques). Design, mise en ligne et accompagnement inclus pour démarrer sereinement.",
+      showLocalCurrency: true,
+      tiers: DEFAULT_OFFER_TIERS,
     },
     portfolio: {
       eyebrow: "Nos créations",
@@ -510,7 +528,17 @@ export function mergeSiteConfig(partial: Partial<SiteConfigData> | null | undefi
             },
           },
           flow: { ...base.content.flow, ...(c.flow ?? {}) },
-          offers: { ...base.content.offers, ...(c.offers ?? {}) },
+          offers: {
+            ...base.content.offers,
+            ...(c.offers ?? {}),
+            showLocalCurrency:
+              typeof c.offers?.showLocalCurrency === "boolean"
+                ? c.offers.showLocalCurrency
+                : true,
+            tiers: Array.isArray(c.offers?.tiers) && c.offers.tiers.length > 0
+              ? c.offers.tiers
+              : base.content.offers.tiers,
+          },
           portfolio: {
             ...base.content.portfolio,
             ...(c.portfolio ?? {}),

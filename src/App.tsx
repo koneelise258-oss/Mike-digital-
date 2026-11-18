@@ -74,25 +74,93 @@ export default function App() {
     [pathname, navigate, scrollToHash]
   );
 
-  // Titre d'onglet dynamique selon la route
+  // Métadonnées SEO, Open Graph et canonical dynamiques selon la route
   useEffect(() => {
-    const titles: Record<string, string> = {
-      "/": `${brand} — Sites vitrines & boutiques en ligne pour commerçants`,
-      "/nos-creations": `Nos créations & Avis clients · ${brand}`,
-      "/portfolio": `Nos créations & Avis clients · ${brand}`,
-      "/commencer": `Démarrer mon projet · ${brand}`,
-      "/merci": `Demande reçue · ${brand}`,
-      "/modeles": `Modèles de sites · ${brand}`,
-      "/a-propos": `À propos · ${brand}`,
-      "/mentions-legales": `Mentions légales · ${brand}`,
-      "/confidentialite": `Confidentialité · ${brand}`,
-      "/cgv": `CGV · ${brand}`,
+    const pageMeta: Record<string, { title: string; description: string }> = {
+      "/": {
+        title: `${brand} — Sites vitrines & boutiques en ligne pour commerçants`,
+        description:
+          "Passe des ventes en DM à ta propre boutique en ligne avec catalogue et paiement sécurisé. Sites vitrines et e-commerce livrés clé en main.",
+      },
+      "/nos-creations": {
+        title: `Nos créations & Avis clients · ${brand}`,
+        description: `Découvre les sites vitrines, boutiques en ligne et retours clients réalisés avec ${brand}.`,
+      },
+      "/portfolio": {
+        title: `Nos créations & Avis clients · ${brand}`,
+        description: `Découvre les sites vitrines, boutiques en ligne et retours clients réalisés avec ${brand}.`,
+      },
+      "/commencer": {
+        title: `Démarrer mon projet · ${brand}`,
+        description: `Décris ton besoin en 3 minutes et reçois une proposition claire pour ton site vitrine ou boutique e-commerce avec ${brand}.`,
+      },
+      "/merci": {
+        title: `Demande reçue · ${brand}`,
+        description: `Confirmation de réception de ta demande de projet ${brand}.`,
+      },
+      "/modeles": {
+        title: `Modèles de sites · ${brand}`,
+        description: `Inspire-toi de nos modèles pour ton site vitrine ou boutique en ligne ${brand}.`,
+      },
+      "/a-propos": {
+        title: `À propos · ${brand}`,
+        description: `${brand} accompagne les commerçants et indépendants pour passer des réseaux sociaux à un vrai site qui vend.`,
+      },
+      "/mentions-legales": {
+        title: `Mentions légales · ${brand}`,
+        description: `Mentions légales du site ${brand}.`,
+      },
+      "/confidentialite": {
+        title: `Confidentialité · ${brand}`,
+        description: `Politique de confidentialité et protection des données personnelles sur ${brand}.`,
+      },
+      "/cgv": {
+        title: `CGV · ${brand}`,
+        description: `Conditions générales de vente des prestations ${brand}.`,
+      },
     };
-    if (isAdmin) {
-      document.title = `Espace Admin · ${brand}`;
-    } else {
-      document.title = titles[pathname] ?? `${brand}`;
+
+    const meta = isAdmin
+      ? {
+          title: `Espace Admin · ${brand}`,
+          description: `Interface d'administration ${brand}.`,
+        }
+      : pageMeta[pathname] ?? {
+          title: `${brand}`,
+          description: `Sites vitrines et boutiques en ligne clé en main par ${brand}.`,
+        };
+
+    document.title = meta.title;
+
+    const setMeta = (selector: string, attr: "name" | "property", key: string, content: string) => {
+      let el = document.querySelector<HTMLMetaElement>(selector);
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", content);
+    };
+
+    setMeta('meta[name="description"]', "name", "description", meta.description);
+    setMeta('meta[property="og:title"]', "property", "og:title", meta.title);
+    setMeta('meta[property="og:description"]', "property", "og:description", meta.description);
+    setMeta('meta[name="twitter:title"]', "name", "twitter:title", meta.title);
+    setMeta('meta[name="twitter:description"]', "name", "twitter:description", meta.description);
+
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    setMeta('meta[property="og:url"]', "property", "og:url", canonicalUrl);
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
     }
+    canonical.setAttribute("href", canonicalUrl);
+
+    const robotsValue = isAdmin || pathname === "/merci" ? "noindex, nofollow" : "index, follow";
+    setMeta('meta[name="robots"]', "name", "robots", robotsValue);
   }, [pathname, isAdmin, brand]);
 
   // À chaque changement de page : retour en haut (ou vers l'ancre), puis recalcul des ScrollTrigger

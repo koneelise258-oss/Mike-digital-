@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Loader2, PenLine, Send } from "lucide-react";
 import { useSiteConfig } from "../context/SiteConfigContext";
+import { formatLocalConvertedPrice, useVisitorCurrency } from "../lib/currency";
 import { submitLead } from "../lib/firebase";
 import type { OfferTier } from "../data/siteContent";
 import {
@@ -77,8 +78,13 @@ function init(params: URLSearchParams, tiers: OfferTier[]) {
     };
     step = 0;
   } else if (tier) {
-    data = { ...data, siteType: tier.id, offerId: tier.id };
-    if (step < 1) step = 1;
+    const mappedSiteType = SITE_TYPES.some((s) => s.id === tier.id)
+      ? tier.id
+      : tier.id === "descriptive"
+        ? "vitrine"
+        : data.siteType;
+    data = { ...data, siteType: mappedSiteType, offerId: tier.id };
+    if (mappedSiteType && step < 1) step = 1;
   }
   const cat = params.get("categorie");
   if (cat && CATEGORIES.some((c) => c.id === cat)) data = { ...data, category: cat };
@@ -180,6 +186,8 @@ function Chip({
 export default function StartPage() {
   const { content } = useSiteConfig();
   const tiers = content.offers.tiers;
+  const showLocal = content.offers.showLocalCurrency !== false;
+  const { currency, ratesFromEur } = useVisitorCurrency();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const reduce = useReducedMotion();
@@ -472,17 +480,25 @@ export default function StartPage() {
         return (
           <div className="space-y-4">
             <motion.div variants={listVariants} initial="enter" animate="center" className="grid gap-3">
-              {tiers.map((t) => (
-                <Choice
-                  key={t.id}
-                  label={t.name}
-                  hint={t.subtitle}
-                  meta={`${t.price} · ${t.delivery}`}
-                  badge={t.featured ? "Populaire" : undefined}
-                  selected={data.offerId === t.id}
-                  onClick={() => set("offerId", t.id)}
-                />
-              ))}
+              {tiers.map((t) => {
+                const local = showLocal
+                  ? formatLocalConvertedPrice(t.price, currency, ratesFromEur)
+                  : null;
+                const metaText = local
+                  ? `${t.price} (${local}) · ${t.delivery}`
+                  : `${t.price} · ${t.delivery}`;
+                return (
+                  <Choice
+                    key={t.id}
+                    label={t.name}
+                    hint={t.subtitle}
+                    meta={metaText}
+                    badge={t.featured ? "Populaire" : undefined}
+                    selected={data.offerId === t.id}
+                    onClick={() => set("offerId", t.id)}
+                  />
+                );
+              })}
               <Choice
                 icon={PenLine}
                 label="Autre besoin / Formule personnalisée"

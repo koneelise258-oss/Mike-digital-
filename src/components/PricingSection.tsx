@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import type { OfferTier } from "../data/siteContent";
 import { useSiteConfig } from "../context/SiteConfigContext";
+import { formatLocalConvertedPrice, useVisitorCurrency } from "../lib/currency";
 import { Reveal } from "./Reveal";
 
 interface PricingSectionProps {
@@ -10,6 +11,15 @@ interface PricingSectionProps {
 
 export function PricingSection({ onSelectOffer }: PricingSectionProps) {
   const { offers } = useSiteConfig().content;
+  const { currency, ratesFromEur } = useVisitorCurrency();
+  const showLocal = offers.showLocalCurrency !== false;
+
+  const gridClass =
+    offers.tiers.length === 2
+      ? "grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto"
+      : offers.tiers.length === 4 || offers.tiers.length >= 7
+        ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
+        : "grid-cols-1 lg:grid-cols-3";
 
   return (
     <section id="offres" className="py-20 sm:py-28 bg-[#F6F5F2] overflow-x-clip">
@@ -24,23 +34,31 @@ export function PricingSection({ onSelectOffer }: PricingSectionProps) {
           </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
-          {offers.tiers.map((tier, idx) =>
-            tier.featured ? (
+        <div className={`grid ${gridClass} gap-6 items-stretch`}>
+          {offers.tiers.map((tier, idx) => {
+            const localPrice = showLocal
+              ? formatLocalConvertedPrice(tier.price, currency, ratesFromEur)
+              : null;
+
+            return tier.featured ? (
               <OfferCard
                 key={tier.id}
                 tier={tier}
+                localPrice={localPrice}
+                compact={offers.tiers.length >= 4}
                 onSelect={() => onSelectOffer(tier.id)}
               />
             ) : (
-              <Reveal key={tier.id} delay={idx === 0 ? 0 : 120} className="flex">
+              <Reveal key={tier.id} delay={Math.min(idx, 3) * 80} className="flex">
                 <OfferCard
                   tier={tier}
+                  localPrice={localPrice}
+                  compact={offers.tiers.length >= 4}
                   onSelect={() => onSelectOffer(tier.id)}
                 />
               </Reveal>
-            )
-          )}
+            );
+          })}
         </div>
 
         <Reveal className="mt-8">
@@ -69,14 +87,21 @@ export function PricingSection({ onSelectOffer }: PricingSectionProps) {
 
 function OfferCard({
   tier,
+  localPrice,
+  compact,
   onSelect,
 }: {
   tier: OfferTier;
+  localPrice: string | null;
+  compact: boolean;
   onSelect: () => void;
 }) {
+  const padClass = compact ? "p-6 sm:p-6" : "p-7 sm:p-8";
+  const priceSize = compact ? "text-3xl sm:text-[2rem]" : "text-4xl";
+
   if (tier.featured) {
     return (
-      <div className="relative flex">
+      <div className="relative flex w-full">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -inset-3 rounded-[32px]"
@@ -85,26 +110,31 @@ function OfferCard({
               "radial-gradient(circle at 30% 20%, rgba(59,91,255,0.28), transparent 60%), radial-gradient(circle at 80% 85%, rgba(14,14,16,0.12), transparent 60%)",
           }}
         />
-        <article className="glass relative w-full p-7 sm:p-8 flex flex-col justify-between gap-8">
+        <article className={`glass relative w-full ${padClass} flex flex-col justify-between gap-7`}>
           <div>
-            <div className="flex items-center justify-between gap-3 mb-2">
-              <h3 className="text-xl sm:text-2xl font-semibold text-[#0E0E10]">{tier.name}</h3>
-              <span className="text-xs font-semibold text-[#3B5BFF]">Populaire</span>
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <h3 className="text-xl font-semibold text-[#0E0E10] leading-snug">{tier.name}</h3>
+              <span className="shrink-0 text-xs font-semibold text-[#3B5BFF] pt-1">Populaire</span>
             </div>
-            <p className="text-sm text-[#6B6B72] mb-6">{tier.subtitle}</p>
+            <p className="text-sm text-[#6B6B72] mb-5">{tier.subtitle}</p>
 
-            <div className="mb-6 pb-6 border-b border-black/8">
-              <p className="tabular-nums text-4xl font-semibold tracking-[-0.03em] text-[#0E0E10]">
+            <div className="mb-5 pb-5 border-b border-black/8">
+              <p className={`tabular-nums ${priceSize} font-semibold tracking-[-0.03em] text-[#0E0E10]`}>
                 {tier.price}
               </p>
-              <p className="text-xs text-[#6B6B72] mt-1">{tier.delivery}</p>
+              {localPrice && (
+                <p className="tabular-nums text-[13px] font-medium text-[#3B5BFF] mt-1">
+                  {localPrice}
+                </p>
+              )}
+              <p className="text-xs text-[#6B6B72] mt-1.5">{tier.delivery}</p>
             </div>
 
-            <ul className="space-y-3.5">
+            <ul className="space-y-3">
               {tier.features.map((feat, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 text-[14.5px] text-[#0E0E10]">
+                <li key={idx} className="flex items-start gap-2.5 text-[14px] text-[#0E0E10]">
                   <Check
-                    size={17}
+                    size={16}
                     className="shrink-0 mt-0.5 text-[#3B5BFF]"
                     aria-hidden="true"
                   />
@@ -117,7 +147,7 @@ function OfferCard({
           <button
             type="button"
             onClick={onSelect}
-            className="btn-touch w-full rounded-full bg-[#3B5BFF] hover:bg-[#2c4ae6] text-white text-sm font-semibold py-3.5 px-6 transition-colors cursor-pointer active:scale-[0.98]"
+            className="btn-touch w-full rounded-full bg-[#3B5BFF] hover:bg-[#2c4ae6] text-white text-sm font-semibold py-3.5 px-5 transition-colors cursor-pointer active:scale-[0.98]"
           >
             {tier.cta}
           </button>
@@ -127,22 +157,27 @@ function OfferCard({
   }
 
   return (
-    <article className="card-solid lift w-full p-7 sm:p-8 flex flex-col justify-between gap-8">
+    <article className={`card-solid lift w-full ${padClass} flex flex-col justify-between gap-7`}>
       <div>
-        <h3 className="text-xl sm:text-2xl font-semibold text-[#0E0E10] mb-2">{tier.name}</h3>
-        <p className="text-sm text-[#6B6B72] mb-6">{tier.subtitle}</p>
+        <h3 className="text-xl font-semibold text-[#0E0E10] leading-snug mb-2">{tier.name}</h3>
+        <p className="text-sm text-[#6B6B72] mb-5">{tier.subtitle}</p>
 
-        <div className="mb-6 pb-6 border-b border-black/6">
-          <p className="tabular-nums text-4xl font-semibold tracking-[-0.03em] text-[#0E0E10]">
+        <div className="mb-5 pb-5 border-b border-black/6">
+          <p className={`tabular-nums ${priceSize} font-semibold tracking-[-0.03em] text-[#0E0E10]`}>
             {tier.price}
           </p>
-          <p className="text-xs text-[#6B6B72] mt-1">{tier.delivery}</p>
+          {localPrice && (
+            <p className="tabular-nums text-[13px] font-medium text-[#6B6B72] mt-1">
+              {localPrice}
+            </p>
+          )}
+          <p className="text-xs text-[#6B6B72] mt-1.5">{tier.delivery}</p>
         </div>
 
-        <ul className="space-y-3.5">
+        <ul className="space-y-3">
           {tier.features.map((feat, idx) => (
-            <li key={idx} className="flex items-start gap-2.5 text-[14.5px] text-[#0E0E10]">
-              <Check size={17} className="shrink-0 mt-0.5 text-[#3B5BFF]" aria-hidden="true" />
+            <li key={idx} className="flex items-start gap-2.5 text-[14px] text-[#0E0E10]">
+              <Check size={16} className="shrink-0 mt-0.5 text-[#3B5BFF]" aria-hidden="true" />
               <span>{feat}</span>
             </li>
           ))}
@@ -152,10 +187,11 @@ function OfferCard({
       <button
         type="button"
         onClick={onSelect}
-        className="btn-touch w-full rounded-full bg-[#0E0E10] hover:bg-[#3B5BFF] text-white text-sm font-semibold py-3.5 px-6 transition-colors cursor-pointer"
+        className="btn-touch w-full rounded-full bg-[#0E0E10] hover:bg-[#3B5BFF] text-white text-sm font-semibold py-3.5 px-5 transition-colors cursor-pointer"
       >
         {tier.cta}
       </button>
     </article>
   );
 }
+

@@ -40,6 +40,7 @@ export function CreationPreviewCard({ item, className = "" }: CreationPreviewCar
             src={item.imageUrl}
             alt={`Aperçu du site ${item.title || "client"}`}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-top"
           />
         </div>
