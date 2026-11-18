@@ -1,0 +1,6 @@
+{
+  "name": "Mike Digital",
+  "description": "Agence de création de sites web sur mesure en Liquid Glass — sites vitrines, e-commerce, UI/UX design et performance SEO.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

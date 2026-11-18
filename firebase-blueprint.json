@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Configuration complète du site vitrine et e-commerce Mike Digital, incluant le logo et les textes de toutes les sections.",
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nom de l'agence affiché dans la navigation et le pied de page."
+        },
+        "logoDataUrl": {
+          "type": "string",
+          "maxLength": 180000,
+          "description": "Logo encodé (Data URL WebP/PNG/SVG optimisée ou chaîne vide par défaut)."
+        },
+        "logoMode": {
+          "type": "string",
+          "enum": ["logo_with_text", "logo_only"],
+          "description": "Mode d'affichage du logo dans l'en-tête et le pied de page."
+        },
+        "logoHeight": {
+          "type": "number",
+          "description": "Hauteur du logo en pixels (entre 20 et 56)."
+        },
+        "content": {
+          "type": "object",
+          "description": "Structure complète du contenu éditorial du site (nav, hero, marquee, problemSolution, flow, offers, faq, finalCta, footer incluant whatsapp)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID de l'administrateur ayant effectué la dernière mise à jour."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de la dernière publication."
+        }
+      },
+      "required": ["brand", "logoDataUrl", "logoMode", "logoHeight", "content", "updatedBy", "updatedAt"]
+    },
+    "LeadSubmission": {
+      "title": "LeadSubmission",
+      "description": "Demande de projet soumise par un commerçant via le parcours guidé /commencer.",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "Référence unique de la demande (ex. MD-K7P2QX)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Prénom et nom du commerçant."
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160,
+          "description": "E-mail ou numéro WhatsApp du prospect."
+        },
+        "offer": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Formule choisie (ou besoin personnalisé 'Autre') et prix affiché."
+        },
+        "instagram": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Identifiant Instagram ou TikTok optionnel."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Description du projet du commerçant."
+        },
+        "siteType": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Type de site sélectionné (Boutique en ligne, Site vitrine, Sur mesure ou Autre précisé)."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Secteur d'activité du commerçant."
+        },
+        "productCount": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Tranche du nombre de produits."
+        },
+        "assets": {
+          "type": "array",
+          "description": "Éléments déjà disponibles chez le commerçant (max 8)."
+        },
+        "budget": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Fourchette budgétaire déclarée."
+        },
+        "deadline": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Délai souhaité pour la mise en ligne."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["admin", "whatsapp", "email"],
+          "description": "Canal d'envoi préféré par le visiteur."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "archived"],
+          "description": "Statut de traitement par l'administrateur."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création de la demande."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de dernière mise à jour."
+        }
+      },
+      "required": [
+        "ref",
+        "name",
+        "contact",
+        "offer",
+        "instagram",
+        "message",
+        "siteType",
+        "category",
+        "productCount",
+        "assets",
+        "budget",
+        "deadline",
+        "channel",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Document d'autorisation administrateur indexé par UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Adresse e-mail de l'administrateur."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date d'ajout."
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Configuration publique du site (document 'main'). Lecture publique, écriture réservée à l'administrateur."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/LeadSubmission" },
+      "description": "Demandes commerciales soumises via /commencer. Création publique validée, lecture/mise à jour/suppression réservées à l'administrateur."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Liste des UIDs administrateurs autorisés."
+    }
+  }
+}
