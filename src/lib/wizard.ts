@@ -28,6 +28,12 @@ export const STEP_COUNT = 7;
 
 export const SITE_TYPES: Option[] = [
   {
+    id: "maquette",
+    label: "Une maquette de site (5 € à 10 €)",
+    hint: "Recevoir d’abord l’aperçu visuel de mon futur site.",
+    icon: Palette,
+  },
+  {
     id: "ecommerce",
     label: "Une boutique en ligne",
     hint: "Catalogue, panier et paiement en ligne.",
@@ -41,8 +47,8 @@ export const SITE_TYPES: Option[] = [
   },
   {
     id: "sur-mesure",
-    label: "Un projet sur mesure",
-    hint: "Besoins spécifiques : réservation, fidélité, connexions…",
+    label: "Un projet complet avec accompagnement",
+    hint: "Vitrine pro ou boutique avec mises à jour et suivi.",
     icon: Sparkles,
   },
   {
@@ -85,10 +91,10 @@ export const ASSETS: Option[] = [
 ];
 
 export const BUDGETS: Option[] = [
-  { id: "lt-500", label: "Moins de 500 €" },
-  { id: "500-900", label: "500 à 900 €" },
-  { id: "900-1500", label: "900 à 1 500 €" },
-  { id: "gt-1500", label: "Plus de 1 500 €" },
+  { id: "maquette", label: "5 € à 10 € (Maquette)" },
+  { id: "50-150", label: "50 € à 150 € (Site vitrine)" },
+  { id: "150-300", label: "150 € à 300 € (E-commerce / Pro)" },
+  { id: "300-450", label: "300 € à 450 € (Pack intégral)" },
   { id: "discuss", label: "Je préfère en discuter" },
 ];
 

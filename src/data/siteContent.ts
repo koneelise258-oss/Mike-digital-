@@ -127,6 +127,11 @@ export interface SiteEditorContent {
     title: string;
     subtitle: string;
     showLocalCurrency?: boolean;
+    supportPlan?: {
+      title: string;
+      price: string;
+      description: string;
+    };
     tiers: OfferTier[];
   };
   portfolio: {
@@ -188,65 +193,72 @@ export interface SiteConfigData {
   content: SiteEditorContent;
 }
 
+export const DEFAULT_SUPPORT_PLAN = {
+  title: "Option Accompagnement & Maintenance mensuelle",
+  price: "30 € à 50 € / mois",
+  description:
+    "Selon la taille du site : mises à jour régulières, modifications de textes ou produits, sauvegardes et suivi technique continu. Inclus au démarrage dans la formule à 450 €.",
+};
+
 export const DEFAULT_OFFER_TIERS: OfferTier[] = [
   {
+    id: "maquette",
+    name: "Maquette du Site",
+    subtitle: "De 5 € à 10 € selon le projet. Pour voir le rendu exact de ton futur site avant de te lancer.",
+    price: "5 €",
+    delivery: "Livré en 24 à 48 h",
+    features: [
+      "Maquette visuelle complète de la page principale",
+      "Aperçu réaliste sur téléphone et ordinateur",
+      "Choix des couleurs, textes et disposition",
+      "Tu gères la suite toi-même (sans développement inclus)",
+    ],
+    cta: "Commander la maquette",
+    featured: false,
+  },
+  {
     id: "vitrine",
-    name: "Site Vitrine Particulier",
-    subtitle: "Le site vitrine normal pour particuliers, avec demandes envoyées sur WhatsApp.",
+    name: "Site Vitrine Essentiel",
+    subtitle: "Pour particuliers et petites activités : un site vitrine en ligne avec demandes envoyées sur WhatsApp.",
     price: "50 €",
     delivery: "Livré en 3 à 5 jours",
     features: [
-      "Site vitrine simple pour présenter ton activité",
-      "Boutons d'action & messages envoyés sur WhatsApp",
-      "Affichage adapté mobile et ordinateur",
-      "Tarif de base ajustable selon ta demande",
+      "Site vitrine clair adapté mobile et ordinateur",
+      "Boutons directs & demandes envoyées sur WhatsApp",
+      "Mise en ligne incluse : tu récupères ton site prêt",
+      "Sans accompagnement ni gestion continue après livraison",
     ],
     cta: "Choisir Vitrine 50 €",
     featured: false,
   },
   {
-    id: "descriptive",
-    name: "Formule Descriptive",
-    subtitle: "Pour présenter tes produits ou services en détail avec fiches et tarifs clairs.",
-    price: "90 €",
-    delivery: "Livré en 5 à 7 jours",
-    features: [
-      "Pages et fiches descriptives détaillées",
-      "Galerie photos, prix et infos par article",
-      "Formulaire de demande + contact WhatsApp",
-      "Tarif de base évolutif selon le besoin",
-    ],
-    cta: "Choisir Descriptive 90 €",
-    featured: false,
-  },
-  {
     id: "ecommerce",
-    name: "Formule Professionnelle",
-    subtitle: "Pour les vendeurs et pros qui veulent un site complet prêt à convertir.",
-    price: "250 €",
+    name: "Boutique E-commerce",
+    subtitle: "Vends et encaisse directement par carte ou Mobile Money. Livrée clé en main : tu gères ensuite en autonomie.",
+    price: "200 €",
     delivery: "Livré en 7 à 10 jours",
     features: [
-      "Catalogue structuré + panier & commande fluide",
-      "Paiement en ligne ou validation de commande rapide",
-      "Lien prêt pour ta bio Instagram, TikTok & WhatsApp",
-      "Formation prise en main + suivi 30 jours inclus",
+      "Catalogue produits complet + panier fluide",
+      "Paiement en ligne sécurisé intégré sur le site",
+      "Lien prêt pour Instagram, TikTok & WhatsApp",
+      "Livrée clé en main (option suivi 30 à 50 €/mois)",
     ],
-    cta: "Choisir Professionnelle",
+    cta: "Lancer ma boutique",
     featured: true,
   },
   {
     id: "sur-mesure",
-    name: "Formule Premium",
-    subtitle: "La formule la plus complète pour les marques établies et besoins avancés.",
+    name: "Formule Intégrale Pro",
+    subtitle: "La formule la plus complète (vitrine pro ou e-commerce avancé) avec mises à jour et accompagnement inclus.",
     price: "450 €",
     delivery: "Livré en 10 à 14 jours",
     features: [
-      "Design & parcours 100 % sur mesure",
-      "Catalogue étendu, codes promo & fidélité",
-      "Connexions avancées (livraison, facturation, outils)",
-      "Accompagnement prioritaire de A à Z",
+      "Site vitrine pro ou boutique e-commerce sur mesure",
+      "Mises à jour, sécurité et ajustements inclus",
+      "Accompagnement dédié (puis 30 à 50 €/mois selon le site)",
+      "Support prioritaire et évolutions prioritaires",
     ],
-    cta: "Choisir Premium 450 €",
+    cta: "Choisir l'Intégrale 450 €",
     featured: false,
   },
 ];
@@ -369,10 +381,11 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
     },
     offers: {
       eyebrow: "Offres transparentes",
-      title: "Quatre formules simples, sans jargon technique.",
+      title: "Quatre formules claires, de la maquette au site tout-inclus.",
       subtitle:
-        "Tarifs de base clairs (ajustables selon tes demandes spécifiques). Design, mise en ligne et accompagnement inclus pour démarrer sereinement.",
+        "Commence petit avec une maquette dès 5 €, lance ton site en autonomie ou passe à la formule intégrale avec mises à jour et accompagnement continu.",
       showLocalCurrency: true,
+      supportPlan: DEFAULT_SUPPORT_PLAN,
       tiers: DEFAULT_OFFER_TIERS,
     },
     portfolio: {
@@ -535,6 +548,10 @@ export function mergeSiteConfig(partial: Partial<SiteConfigData> | null | undefi
               typeof c.offers?.showLocalCurrency === "boolean"
                 ? c.offers.showLocalCurrency
                 : true,
+            supportPlan: {
+              ...base.content.offers.supportPlan!,
+              ...(c.offers?.supportPlan ?? {}),
+            },
             tiers: Array.isArray(c.offers?.tiers) && c.offers.tiers.length > 0
               ? c.offers.tiers
               : base.content.offers.tiers,

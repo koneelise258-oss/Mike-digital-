@@ -228,6 +228,29 @@ export function formatLocalConvertedPrice(
   }
 }
 
+export function formatLocalConvertedRange(
+  rawPrice: string,
+  targetCurrency: string,
+  ratesFromEur: Record<string, number>
+): string | null {
+  const matches = rawPrice.match(
+    /\d[\d\s.,]*\s*(?:€|EUR|\$|USD|CAD|£|GBP|CHF|FCFA|CFA|XOF|XAF)/gi
+  );
+  if (matches && matches.length >= 2) {
+    const first = formatLocalConvertedPrice(matches[0], targetCurrency, ratesFromEur);
+    const second = formatLocalConvertedPrice(matches[1], targetCurrency, ratesFromEur);
+    if (first && second) {
+      const secondClean = second.replace(/^≈\s*/, "");
+      const perMonth = /\/\s*mois|par\s+mois/i.test(rawPrice) ? " / mois" : "";
+      return `${first} à ${secondClean}${perMonth}`;
+    }
+  }
+  const single = formatLocalConvertedPrice(rawPrice, targetCurrency, ratesFromEur);
+  if (!single) return null;
+  const perMonth = /\/\s*mois|par\s+mois/i.test(rawPrice) ? " / mois" : "";
+  return `${single}${perMonth}`;
+}
+
 async function detectVisitorCurrency(): Promise<string> {
   try {
     const cached = sessionStorage.getItem(GEO_CACHE_KEY);

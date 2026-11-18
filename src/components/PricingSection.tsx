@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
-import type { OfferTier } from "../data/siteContent";
+import { DEFAULT_SUPPORT_PLAN, type OfferTier } from "../data/siteContent";
 import { useSiteConfig } from "../context/SiteConfigContext";
-import { formatLocalConvertedPrice, useVisitorCurrency } from "../lib/currency";
+import {
+  formatLocalConvertedPrice,
+  formatLocalConvertedRange,
+  useVisitorCurrency,
+} from "../lib/currency";
 import { Reveal } from "./Reveal";
 
 interface PricingSectionProps {
@@ -13,6 +17,11 @@ export function PricingSection({ onSelectOffer }: PricingSectionProps) {
   const { offers } = useSiteConfig().content;
   const { currency, ratesFromEur } = useVisitorCurrency();
   const showLocal = offers.showLocalCurrency !== false;
+  const supportPlan = offers.supportPlan ?? DEFAULT_SUPPORT_PLAN;
+  const supportLocalPrice =
+    showLocal && supportPlan.price
+      ? formatLocalConvertedRange(supportPlan.price, currency, ratesFromEur)
+      : null;
 
   const gridClass =
     offers.tiers.length === 2
@@ -61,7 +70,41 @@ export function PricingSection({ onSelectOffer }: PricingSectionProps) {
           })}
         </div>
 
-        <Reveal className="mt-8">
+        {supportPlan?.title && supportPlan?.price && (
+          <Reveal className="mt-8">
+            <div className="card-solid p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-[#3B5BFF]/15">
+              <div className="max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#3B5BFF]">
+                    Option mensuelle
+                  </span>
+                  <span className="text-xs text-[#6B6B72]">
+                    · Inclus au démarrage dans la formule 450 €
+                  </span>
+                </div>
+                <h3 className="text-base sm:text-lg font-semibold text-[#0E0E10]">
+                  {supportPlan.title}
+                </h3>
+                <p className="text-sm text-[#6B6B72] mt-1 leading-relaxed">
+                  {supportPlan.description}
+                </p>
+              </div>
+              <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-black/8 pt-3 md:pt-0 md:pl-6">
+                <p className="tabular-nums text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#0E0E10]">
+                  {supportPlan.price}
+                </p>
+                {supportLocalPrice && (
+                  <p className="tabular-nums text-[13px] font-medium text-[#3B5BFF] mt-0.5">
+                    {supportLocalPrice}
+                  </p>
+                )}
+                <p className="text-xs text-[#6B6B72] mt-1">Selon la taille du site</p>
+              </div>
+            </div>
+          </Reveal>
+        )}
+
+        <Reveal className="mt-4">
           <div className="card-solid p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <p className="text-base font-semibold text-[#0E0E10]">
