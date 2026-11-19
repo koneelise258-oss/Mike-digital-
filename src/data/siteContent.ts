@@ -197,36 +197,38 @@ export const DEFAULT_SUPPORT_PLAN = {
   title: "Option Accompagnement & Maintenance mensuelle",
   price: "30 € à 50 € / mois",
   description:
-    "Selon la taille du site : mises à jour régulières, modifications de textes ou produits, sauvegardes et suivi technique continu. Inclus au démarrage dans la formule à 450 €.",
+    "Selon la taille du site : mises à jour régulières, modifications de textes ou produits, sauvegardes et suivi technique continu.",
 };
 
 export const DEFAULT_OFFER_TIERS: OfferTier[] = [
   {
     id: "maquette",
     name: "Maquette du Site",
-    subtitle: "De 5 € à 10 € selon le projet. Pour voir le rendu exact de ton futur site avant de te lancer.",
+    subtitle:
+      "De 5 € à 8 € selon le projet. Pour voir le rendu exact de ton futur site avant de te lancer.",
     price: "5 €",
     delivery: "Livré en 24 à 48 h",
     features: [
       "Maquette visuelle complète de la page principale",
-      "Aperçu réaliste sur téléphone et ordinateur",
-      "Choix des couleurs, textes et disposition",
-      "Tu gères la suite toi-même (sans développement inclus)",
+      "Aperçu fidèle sur téléphone et ordinateur",
+      "Proposition de couleurs, textes et disposition",
+      "Tu récupères le visuel et gères la suite librement",
     ],
     cta: "Commander la maquette",
     featured: false,
   },
   {
     id: "vitrine",
-    name: "Site Vitrine Essentiel",
-    subtitle: "Pour particuliers et petites activités : un site vitrine en ligne avec demandes envoyées sur WhatsApp.",
+    name: "Site Vitrine",
+    subtitle:
+      "Site vitrine simple et clair pour particuliers et petites activités, relié à WhatsApp.",
     price: "50 €",
     delivery: "Livré en 3 à 5 jours",
     features: [
-      "Site vitrine clair adapté mobile et ordinateur",
-      "Boutons directs & demandes envoyées sur WhatsApp",
-      "Mise en ligne incluse : tu récupères ton site prêt",
-      "Sans accompagnement ni gestion continue après livraison",
+      "Site vitrine professionnel adapté mobile et ordinateur",
+      "Présentation de ton activité, services et coordonnées",
+      "Demandes clients envoyées directement sur WhatsApp",
+      "Mise en ligne incluse (sans accompagnement continu)",
     ],
     cta: "Choisir Vitrine 50 €",
     featured: false,
@@ -234,31 +236,49 @@ export const DEFAULT_OFFER_TIERS: OfferTier[] = [
   {
     id: "ecommerce",
     name: "Boutique E-commerce",
-    subtitle: "Vends et encaisse directement par carte ou Mobile Money. Livrée clé en main : tu gères ensuite en autonomie.",
+    subtitle:
+      "Vends en ligne comme un pro : catalogue, panier fluide et paiement direct intégré.",
     price: "200 €",
     delivery: "Livré en 7 à 10 jours",
     features: [
       "Catalogue produits complet + panier fluide",
-      "Paiement en ligne sécurisé intégré sur le site",
+      "Paiement en ligne sécurisé (carte / Mobile Money)",
+      "Espace autonome pour gérer produits et commandes",
       "Lien prêt pour Instagram, TikTok & WhatsApp",
-      "Livrée clé en main (option suivi 30 à 50 €/mois)",
     ],
     cta: "Lancer ma boutique",
     featured: true,
   },
   {
-    id: "sur-mesure",
-    name: "Formule Intégrale Pro",
-    subtitle: "La formule la plus complète (vitrine pro ou e-commerce avancé) avec mises à jour et accompagnement inclus.",
-    price: "450 €",
+    id: "pro",
+    name: "Site Pro & Gestion",
+    subtitle:
+      "Site vitrine pro ou boutique avancée avec gestion, accompagnement et mises à jour incluses.",
+    price: "400 €",
     delivery: "Livré en 10 à 14 jours",
     features: [
-      "Site vitrine pro ou boutique e-commerce sur mesure",
-      "Mises à jour, sécurité et ajustements inclus",
-      "Accompagnement dédié (puis 30 à 50 €/mois selon le site)",
-      "Support prioritaire et évolutions prioritaires",
+      "Site vitrine pro ou e-commerce complet clé en main",
+      "Tableau de gestion simple (contenus, produits, commandes)",
+      "Accompagnement personnalisé et formation prise en main",
+      "Mises à jour, sécurité et support inclus (suivi 30–50 €/mois en option)",
     ],
-    cta: "Choisir l'Intégrale 450 €",
+    cta: "Choisir Pro 400 €",
+    featured: false,
+  },
+  {
+    id: "sur-mesure",
+    name: "Projet Sur Mesure",
+    subtitle:
+      "Pour un grand catalogue, des réservations complexes ou des besoins techniques spécifiques.",
+    price: "Sur devis",
+    delivery: "Délai selon le projet",
+    features: [
+      "Architecture, design et fonctionnalités 100 % sur mesure",
+      "Intégrations avancées (réservation, multi-boutiques, API)",
+      "Accompagnement dédié et maintenance continue évolutive",
+      "Devis détaillé et planning précis sous 24 h",
+    ],
+    cta: "Demander un devis",
     featured: false,
   },
 ];
@@ -381,9 +401,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
     },
     offers: {
       eyebrow: "Offres transparentes",
-      title: "Quatre formules claires, de la maquette au site tout-inclus.",
+      title: "Cinq formules claires, de la maquette au projet sur mesure.",
       subtitle:
-        "Commence petit avec une maquette dès 5 €, lance ton site en autonomie ou passe à la formule intégrale avec mises à jour et accompagnement continu.",
+        "De la maquette dès 5 € au site pro avec gestion, accompagnement et mises à jour incluses, ou sur devis selon ton projet.",
       showLocalCurrency: true,
       supportPlan: DEFAULT_SUPPORT_PLAN,
       tiers: DEFAULT_OFFER_TIERS,
@@ -541,21 +561,40 @@ export function mergeSiteConfig(partial: Partial<SiteConfigData> | null | undefi
             },
           },
           flow: { ...base.content.flow, ...(c.flow ?? {}) },
-          offers: {
-            ...base.content.offers,
-            ...(c.offers ?? {}),
-            showLocalCurrency:
-              typeof c.offers?.showLocalCurrency === "boolean"
-                ? c.offers.showLocalCurrency
-                : true,
-            supportPlan: {
-              ...base.content.offers.supportPlan!,
-              ...(c.offers?.supportPlan ?? {}),
-            },
-            tiers: Array.isArray(c.offers?.tiers) && c.offers.tiers.length > 0
-              ? c.offers.tiers
-              : base.content.offers.tiers,
-          },
+          offers: (() => {
+            const rawTiers = c.offers?.tiers;
+            const norm = (v: unknown) => String(v ?? "").replace(/\s+/g, "").toLowerCase();
+            const isLegacyThreeTiers =
+              Array.isArray(rawTiers) &&
+              rawTiers.length === 3 &&
+              rawTiers[0]?.id === "vitrine" &&
+              norm(rawTiers[0]?.price) === "50€" &&
+              rawTiers[1]?.id === "ecommerce" &&
+              norm(rawTiers[1]?.price) === "150€" &&
+              rawTiers[2]?.id === "sur-mesure" &&
+              norm(rawTiers[2]?.price) === "surdevis";
+            const hasSavedTiers = Array.isArray(rawTiers) && rawTiers.length > 0 && !isLegacyThreeTiers;
+
+            return {
+              ...base.content.offers,
+              ...(c.offers ?? {}),
+              title: isLegacyThreeTiers
+                ? base.content.offers.title
+                : (c.offers?.title ?? base.content.offers.title),
+              subtitle: isLegacyThreeTiers
+                ? base.content.offers.subtitle
+                : (c.offers?.subtitle ?? base.content.offers.subtitle),
+              showLocalCurrency:
+                typeof c.offers?.showLocalCurrency === "boolean"
+                  ? c.offers.showLocalCurrency
+                  : true,
+              supportPlan: {
+                ...base.content.offers.supportPlan!,
+                ...(c.offers?.supportPlan ?? {}),
+              },
+              tiers: hasSavedTiers ? rawTiers : base.content.offers.tiers,
+            };
+          })(),
           portfolio: {
             ...base.content.portfolio,
             ...(c.portfolio ?? {}),

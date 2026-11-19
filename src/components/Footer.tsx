@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useSiteConfig } from "../context/SiteConfigContext";
 import { BrandMark } from "./BrandMark";
 
@@ -17,6 +18,27 @@ const MORE_LINKS = [
 export function Footer({ onNavigate }: FooterProps) {
   const config = useSiteConfig();
   const { nav, footer } = config.content;
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyrightTap = () => {
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current);
+    if (tapCountRef.current >= 5) {
+      tapCountRef.current = 0;
+      onNavigate("/gestion-md");
+      return;
+    }
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 2000);
+  };
 
   return (
     <footer className="border-t border-black/8 bg-[#F6F5F2] py-10 safe-bottom">
@@ -64,15 +86,9 @@ export function Footer({ onNavigate }: FooterProps) {
                 <span aria-hidden="true">·</span>
               </>
             )}
-            <span>{footer.copyright}</span>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => onNavigate("/admin")}
-              className="font-medium text-[#0E0E10] hover:text-[#3B5BFF] transition-colors cursor-pointer"
-            >
-              Espace Admin
-            </button>
+            <span onClick={handleCopyrightTap} className="select-none">
+              {footer.copyright}
+            </span>
           </div>
         </div>
 

@@ -25,14 +25,19 @@ export default function App() {
   const lenisRef = useRef<Lenis | null>(null);
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
-  const isAdmin = pathname.startsWith("/admin");
+  const isAdmin = pathname.startsWith("/gestion-md");
 
-  // Compatibilité avec d'éventuels anciens liens #admin
+  // Raccourci clavier discret (Ctrl+Shift+A / Cmd+Shift+A) pour accéder à l'espace de gestion
   useEffect(() => {
-    if (hash === "#admin" && !isAdmin) {
-      navigate("/admin", { replace: true });
-    }
-  }, [hash, isAdmin, navigate]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        navigate("/gestion-md");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [navigate]);
 
   // Lenis actif uniquement sur les pages publiques (scroll natif dans l'espace admin)
   useEffect(() => {
@@ -217,7 +222,7 @@ export default function App() {
             <Route path="/mentions-legales" element={<LegalPage kind="mentions" />} />
             <Route path="/confidentialite" element={<LegalPage kind="privacy" />} />
             <Route path="/cgv" element={<LegalPage kind="cgv" />} />
-            <Route path="/admin/*" element={<AdminPage />} />
+            <Route path="/gestion-md/*" element={<AdminPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

@@ -29,7 +29,7 @@ export const STEP_COUNT = 7;
 export const SITE_TYPES: Option[] = [
   {
     id: "maquette",
-    label: "Une maquette de site (5 € à 10 €)",
+    label: "Une maquette de site (5 € à 8 €)",
     hint: "Recevoir d’abord l’aperçu visuel de mon futur site.",
     icon: Palette,
   },
@@ -91,11 +91,11 @@ export const ASSETS: Option[] = [
 ];
 
 export const BUDGETS: Option[] = [
-  { id: "maquette", label: "5 € à 10 € (Maquette)" },
-  { id: "50-150", label: "50 € à 150 € (Site vitrine)" },
-  { id: "150-300", label: "150 € à 300 € (E-commerce / Pro)" },
-  { id: "300-450", label: "300 € à 450 € (Pack intégral)" },
-  { id: "discuss", label: "Je préfère en discuter" },
+  { id: "maquette", label: "5 € à 8 € (Maquette)" },
+  { id: "50-150", label: "50 € (Site vitrine)" },
+  { id: "150-250", label: "200 € (Boutique e-commerce)" },
+  { id: "300-400", label: "400 € (Site Pro & gestion)" },
+  { id: "discuss", label: "Sur devis / à définir" },
 ];
 
 export const DEADLINES: Option[] = [

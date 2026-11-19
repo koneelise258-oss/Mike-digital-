@@ -82,9 +82,8 @@ export default function PortfolioPage() {
               Les premiers sites publiés apparaîtront ici.
             </h2>
             <p className="text-sm sm:text-base text-[#6B6B72] max-w-lg mx-auto leading-relaxed">
-              Chaque site réalisé est ajouté directement depuis l’espace administrateur avec son
-              prévisuel et son lien en ligne. En attendant, parle-nous de ton activité pour voir des
-              idées adaptées.
+              Chaque site réalisé est présenté ici avec son aperçu et son lien en ligne. En
+              attendant, parle-nous de ton activité pour voir des idées adaptées.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link

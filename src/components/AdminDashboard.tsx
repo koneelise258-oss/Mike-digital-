@@ -40,7 +40,6 @@ import {
 import {
   DEFAULT_OFFER_TIERS,
   DEFAULT_SITE_CONFIG,
-  DEFAULT_SUPPORT_PLAN,
   type LogoStyleConfig,
   type SiteConfigData,
 } from "../data/siteContent";
@@ -390,8 +389,8 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
             Connecte-toi pour modifier le site
           </h1>
           <p className="text-sm text-[#6B6B72] leading-relaxed mb-6">
-            Accès réservé au compte administrateur autorisé ({PRIMARY_ADMIN_EMAIL}) pour gérer le
-            logo, tous les textes et les demandes clients.
+            Accès strictement réservé au propriétaire autorisé pour gérer le site et les demandes
+            clients.
           </p>
 
           {authError && (
@@ -460,7 +459,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
           <p className="text-sm text-[#6B6B72] leading-relaxed mb-6">
             Tu es connecté avec{" "}
             <span className="font-medium text-[#0E0E10]">{user.email ?? "un compte inconnu"}</span>
-            . Seul le compte administrateur vérifié ({PRIMARY_ADMIN_EMAIL}) peut modifier ce site.
+            . Seul le compte administrateur vérifié peut modifier ce site.
           </p>
           <div className="space-y-3">
             <button
@@ -1889,7 +1888,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                         Afficher automatiquement le prix converti dans la monnaie du pays du visiteur
                       </span>
                       <span className="text-[#6B6B72]">
-                        Le tarif principal reste tel qu'il est saisi (ex. 5 €, 50 €, 200 €, 450 €), et
+                        Le tarif principal reste tel qu'il est saisi (ex. 5 €, 50 €, 200 €, 400 €), et
                         l'équivalent local (ex. FCFA, $ USD, CAD…) s'affiche en dessous selon le pays.
                       </span>
                     </span>
@@ -1918,7 +1917,6 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                               title: DEFAULT_SITE_CONFIG.content.offers.title,
                               subtitle: DEFAULT_SITE_CONFIG.content.offers.subtitle,
                               showLocalCurrency: true,
-                              supportPlan: structuredClone(DEFAULT_SUPPORT_PLAN),
                               tiers: structuredClone(DEFAULT_OFFER_TIERS),
                             },
                           },
@@ -1927,7 +1925,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F5F2] hover:bg-black/8 text-[#0E0E10] text-xs font-medium px-3.5 py-2 transition-colors cursor-pointer"
                     >
                       <RotateCcw size={13} />
-                      <span>Charger les 4 formules (5 € · 50 € · 200 € · 450 €)</span>
+                      <span>Charger les 5 formules (5 € · 50 € · 200 € · 400 € · Sur devis)</span>
                     </button>
                     <button
                       type="button"
@@ -2100,7 +2098,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <FieldInput
-                          label="Prix (ex. 5 €, 50 €, 200 €, 450 € ou 90 $)"
+                          label="Prix (ex. 5 €, 50 €, 200 €, 400 € ou Sur devis)"
                           value={tier.price}
                           onChange={(val) =>
                             updateDraft((p) => {
@@ -2162,80 +2160,6 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                     </section>
                   ))}
                 </div>
-
-                <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-4">
-                  <div>
-                    <h2 className="text-base font-semibold text-[#0E0E10]">
-                      Accompagnement & maintenance mensuelle (optionnel)
-                    </h2>
-                    <p className="text-xs text-[#6B6B72] mt-0.5">
-                      Affiché sous les 4 formules pour proposer un suivi continu (ex. 30 € à 50 € /
-                      mois selon la taille du site).
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <FieldInput
-                      label="Titre de l'option"
-                      value={draft.content.offers.supportPlan?.title ?? DEFAULT_SUPPORT_PLAN.title}
-                      onChange={(val) =>
-                        updateDraft((p) => ({
-                          ...p,
-                          content: {
-                            ...p.content,
-                            offers: {
-                              ...p.content.offers,
-                              supportPlan: {
-                                ...(p.content.offers.supportPlan ?? DEFAULT_SUPPORT_PLAN),
-                                title: val,
-                              },
-                            },
-                          },
-                        }))
-                      }
-                    />
-                    <FieldInput
-                      label="Tarif affiché (ex. 30 € à 50 € / mois)"
-                      value={draft.content.offers.supportPlan?.price ?? DEFAULT_SUPPORT_PLAN.price}
-                      onChange={(val) =>
-                        updateDraft((p) => ({
-                          ...p,
-                          content: {
-                            ...p.content,
-                            offers: {
-                              ...p.content.offers,
-                              supportPlan: {
-                                ...(p.content.offers.supportPlan ?? DEFAULT_SUPPORT_PLAN),
-                                price: val,
-                              },
-                            },
-                          },
-                        }))
-                      }
-                    />
-                  </div>
-                  <FieldTextarea
-                    label="Description de l'accompagnement"
-                    value={
-                      draft.content.offers.supportPlan?.description ??
-                      DEFAULT_SUPPORT_PLAN.description
-                    }
-                    onChange={(val) =>
-                      updateDraft((p) => ({
-                        ...p,
-                        content: {
-                          ...p.content,
-                          offers: {
-                            ...p.content.offers,
-                            supportPlan: {
-                              ...(p.content.offers.supportPlan ?? DEFAULT_SUPPORT_PLAN),
-                              description: val,
-                            },
-                          },
-                        },
-                      }))
-                    }
-                  />
-                </section>
               </div>
             )}
 

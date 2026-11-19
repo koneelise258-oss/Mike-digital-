@@ -80,9 +80,11 @@ function init(params: URLSearchParams, tiers: OfferTier[]) {
   } else if (tier) {
     const mappedSiteType = SITE_TYPES.some((s) => s.id === tier.id)
       ? tier.id
-      : tier.id === "descriptive"
-        ? "vitrine"
-        : data.siteType;
+      : tier.id === "pro"
+        ? "sur-mesure"
+        : tier.id === "descriptive"
+          ? "vitrine"
+          : data.siteType;
     data = { ...data, siteType: mappedSiteType, offerId: tier.id };
     if (mappedSiteType && step < 1) step = 1;
   }
