@@ -43,9 +43,12 @@ service cloud.firestore {
         && data.keys().hasOnly(['brand', 'logoDataUrl', 'logoMode', 'logoHeight', 'content', 'updatedBy', 'updatedAt'])
         && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80
         && data.logoDataUrl is string && data.logoDataUrl.size() <= 180000
+        && (data.logoDataUrl == '' || data.logoDataUrl.matches('^data:image/(png|jpeg|jpg|webp|svg\\+xml);.*'))
         && data.logoMode in ['logo_with_text', 'logo_only']
         && data.logoHeight is number && data.logoHeight >= 20 && data.logoHeight <= 56
-        && data.content is map && data.content.keys().size() <= 20
+        && data.content is map
+        && data.content.keys().size() <= 20
+        && data.content.keys().hasOnly(['logoStyle', 'nav', 'hero', 'marquee', 'problemSolution', 'flow', 'offers', 'portfolio', 'testimonials', 'faq', 'finalCta', 'footer', 'payment'])
         && data.updatedBy is string && data.updatedBy == request.auth.uid
         && data.updatedAt == request.time;
     }
@@ -88,6 +91,7 @@ service cloud.firestore {
       return data.keys().hasAll(['email', 'createdAt'])
         && data.keys().hasOnly(['email', 'createdAt'])
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
         && data.createdAt == request.time;
     }
 

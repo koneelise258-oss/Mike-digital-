@@ -183,6 +183,19 @@ export interface SiteEditorContent {
     whatsapp: string;
     copyright: string;
   };
+  payment?: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    accountHolderName: string;
+    paypalHandleOrEmail: string;
+    googlePayUrl: string;
+    googlePayMerchantId: string;
+    orangeMoneyNumber: string;
+    mtnMoneyNumber: string;
+    moovMoneyNumber: string;
+    waveNumber: string;
+  };
 }
 
 export interface SiteConfigData {
@@ -198,6 +211,21 @@ export const DEFAULT_SUPPORT_PLAN = {
   price: "30 € à 50 € / mois",
   description:
     "Selon la taille du site : mises à jour régulières, modifications de textes ou produits, sauvegardes et suivi technique continu.",
+};
+
+export const DEFAULT_PAYMENT_SETTINGS = {
+  eyebrow: "Paiement sécurisé",
+  title: "Règle ta formule simplement en ligne.",
+  subtitle:
+    "Choisis ta formule et utilise le moyen le plus pratique pour toi : Google Pay, PayPal ou Mobile Money Côte d'Ivoire (Orange Money, MTN MoMo, Moov Money, Wave).",
+  accountHolderName: "Mike Digital",
+  paypalHandleOrEmail: "",
+  googlePayUrl: "",
+  googlePayMerchantId: "",
+  orangeMoneyNumber: "",
+  mtnMoneyNumber: "",
+  moovMoneyNumber: "",
+  waveNumber: "",
 };
 
 export const DEFAULT_OFFER_TIERS: OfferTier[] = [
@@ -510,6 +538,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
       whatsapp: "",
       copyright: "© Mike Digital — Tous droits réservés.",
     },
+    payment: DEFAULT_PAYMENT_SETTINGS,
   },
 };
 
@@ -623,6 +652,7 @@ export function mergeSiteConfig(partial: Partial<SiteConfigData> | null | undefi
             },
           },
           footer: { ...base.content.footer, ...(c.footer ?? {}) },
+          payment: { ...base.content.payment!, ...(c.payment ?? {}) },
         }
       : base.content,
   };

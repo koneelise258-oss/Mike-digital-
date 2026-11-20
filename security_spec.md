@@ -1,9 +1,9 @@
 # Security Specification — Mike Digital CMS & Lead Capture
 
 ## 1. Data Invariants
-1. `SiteConfig` (`/site_config/main`): Publicly readable (`get`) so visitors always see the published site, logo, and WhatsApp/email contact settings, but ONLY an authenticated, email-verified admin (`isAdmin()`) may create or update it, and only on document ID `main`. `updatedAt` must equal `request.time` and `updatedBy` must equal `request.auth.uid`.
+1. `SiteConfig` (`/site_config/main`): Publicly readable (`get`) so visitors always see the published site, logo, and WhatsApp/email contact settings, but ONLY an authenticated, email-verified admin (`isAdmin()`) may create or update it, and only on document ID `main`. `logoDataUrl` must be empty or a valid `data:image/(png|jpeg|jpg|webp|svg+xml);` URI, `content` keys are strictly allowlisted (`hasOnly`), `updatedAt` must equal `request.time`, and `updatedBy` must equal `request.auth.uid`.
 2. `LeadSubmission` (`/leads/{leadId}`): Any visitor may submit a lead (`create`) with valid bounded strings (`siteType` and `offer` up to 200 chars to support custom "Autre" descriptions), bounded `assets` array (`<= 8` string items), valid `channel` (`'admin' | 'whatsapp' | 'email'`), `status == 'new'`, `createdAt == request.time`, and `updatedAt == request.time`. Because leads contain PII (`name`, `contact`, `instagram`, `message`), `get`, `list`, `update`, and `delete` are strictly restricted to `isAdmin()` / `isPrimaryAdmin()`.
-3. `AdminUser` (`/admins/{adminId}`): Readable and writable strictly by `isAdmin()` so non-admins cannot enumerate admin emails or grant themselves admin privileges.
+3. `AdminUser` (`/admins/{adminId}`): Readable and writable strictly by `isAdmin()` with valid email syntax so non-admins cannot enumerate admin emails or grant themselves admin privileges.
 4. Catch-all rule denies all other paths and operations by default.
 
 ## 2. "Dirty Dozen" Adversarial Payloads

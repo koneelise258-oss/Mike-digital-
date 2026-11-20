@@ -25,6 +25,10 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
 export const PRIMARY_ADMIN_EMAIL = "koneelise258@gmail.com";
 
+function sanitizeControlChars(value: string): string {
+  return value.replace(/[\u0000-\u0008\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "").trim();
+}
+
 export enum OperationType {
   CREATE = "create",
   UPDATE = "update",
@@ -117,9 +121,13 @@ export async function saveSiteConfig(config: SiteConfigData, uid: string): Promi
   const path = "site_config/main";
   const ref = doc(db, "site_config", "main");
 
+  const rawLogo = config.logoDataUrl.trim().slice(0, 180000);
+  const safeLogo =
+    !rawLogo || /^data:image\/(png|jpeg|jpg|webp|svg\+xml);/i.test(rawLogo) ? rawLogo : "";
+
   const sanitized: SiteConfigData = {
-    brand: config.brand.trim().slice(0, 80) || "Mike Digital",
-    logoDataUrl: config.logoDataUrl.slice(0, 180000),
+    brand: sanitizeControlChars(config.brand).slice(0, 80) || "Mike Digital",
+    logoDataUrl: safeLogo,
     logoMode: config.logoMode === "logo_only" ? "logo_only" : "logo_with_text",
     logoHeight: Math.min(56, Math.max(20, Math.round(config.logoHeight || 32))),
     content: config.content,
@@ -186,20 +194,25 @@ export async function submitLead(input: LeadInput): Promise<void> {
   const path = `leads/${leadId}`;
   const ref = doc(db, "leads", leadId);
 
+  const safeAssets = input.assets
+    .map((a) => sanitizeControlChars(String(a)).slice(0, 40))
+    .filter(Boolean)
+    .slice(0, 8);
+
   try {
     await setDoc(ref, {
-      ref: input.ref.slice(0, 20),
-      name: input.name.trim().slice(0, 120),
-      contact: input.contact.trim().slice(0, 160),
-      offer: input.offer.trim().slice(0, 200),
-      instagram: input.instagram.trim().slice(0, 100),
-      message: input.message.trim().slice(0, 2000),
-      siteType: input.siteType.trim().slice(0, 200),
-      category: input.category.trim().slice(0, 100),
-      productCount: input.productCount.trim().slice(0, 60),
-      assets: input.assets.slice(0, 8).map((a) => a.slice(0, 40)),
-      budget: input.budget.trim().slice(0, 60),
-      deadline: input.deadline.trim().slice(0, 60),
+      ref: sanitizeControlChars(input.ref).slice(0, 20),
+      name: sanitizeControlChars(input.name).slice(0, 120),
+      contact: sanitizeControlChars(input.contact).slice(0, 160),
+      offer: sanitizeControlChars(input.offer).slice(0, 200),
+      instagram: sanitizeControlChars(input.instagram).slice(0, 100),
+      message: sanitizeControlChars(input.message).slice(0, 2000),
+      siteType: sanitizeControlChars(input.siteType).slice(0, 200),
+      category: sanitizeControlChars(input.category).slice(0, 100),
+      productCount: sanitizeControlChars(input.productCount).slice(0, 60),
+      assets: safeAssets,
+      budget: sanitizeControlChars(input.budget).slice(0, 60),
+      deadline: sanitizeControlChars(input.deadline).slice(0, 60),
       channel: input.channel,
       status: "new",
       createdAt: serverTimestamp(),

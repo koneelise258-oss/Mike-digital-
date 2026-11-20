@@ -15,10 +15,10 @@ export class ErrorBoundary extends Component<Props, State> {
     message: "",
   };
 
-  static getDerivedStateFromError(error: Error): State {
+  static getDerivedStateFromError(): State {
     return {
       hasError: true,
-      message: error.message || "Une erreur inattendue est survenue.",
+      message: "Une erreur technique est survenue. Recharge la page pour continuer.",
     };
   }
 

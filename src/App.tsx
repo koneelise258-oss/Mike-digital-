@@ -17,6 +17,7 @@ const AboutPage = lazy(() => import("./pages/AboutPage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
+const PaymentPage = lazy(() => import("./pages/PaymentPage"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -98,6 +99,10 @@ export default function App() {
       "/commencer": {
         title: `Démarrer mon projet · ${brand}`,
         description: `Décris ton besoin en 3 minutes et reçois une proposition claire pour ton site vitrine ou boutique e-commerce avec ${brand}.`,
+      },
+      "/paiement": {
+        title: `Paiement sécurisé des formules · ${brand}`,
+        description: `Règle ta formule ${brand} par Google Pay, PayPal ou Mobile Money Côte d'Ivoire (Orange Money, MTN MoMo, Moov Money, Wave).`,
       },
       "/merci": {
         title: `Demande reçue · ${brand}`,
@@ -214,6 +219,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage onNavigate={handleNavigate} />} />
             <Route path="/commencer" element={<StartPage />} />
+            <Route path="/paiement" element={<PaymentPage />} />
             <Route path="/merci" element={<ThanksPage />} />
             <Route path="/nos-creations" element={<PortfolioPage />} />
             <Route path="/portfolio" element={<PortfolioPage />} />

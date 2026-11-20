@@ -1,4 +1,5 @@
 import type { PortfolioItem } from "../data/siteContent";
+import { isSafeHexColor, isSafeImageSrc } from "../lib/logoUtils";
 
 interface CreationPreviewCardProps {
   item: PortfolioItem;
@@ -8,7 +9,8 @@ interface CreationPreviewCardProps {
 const DEFAULT_BLOCKS = ["Accueil", "Catalogue", "Paiement"];
 
 export function CreationPreviewCard({ item, className = "" }: CreationPreviewCardProps) {
-  const bgTone = item.tone?.trim() || "#E9E1D6";
+  const bgTone = isSafeHexColor(item.tone, "#E9E1D6");
+  const hasSafeImage = isSafeImageSrc(item.imageUrl);
   const headline = item.previewHeadline?.trim() || item.title.trim() || "Aperçu du site";
   const sectorBadge = item.sector.trim() || "Activité";
   const blocks =
@@ -34,13 +36,14 @@ export function CreationPreviewCard({ item, className = "" }: CreationPreviewCar
         <span className="w-6" aria-hidden="true" />
       </div>
 
-      {item.imageUrl?.trim() ? (
+      {hasSafeImage ? (
         <div className="aspect-[16/10] w-full bg-white overflow-hidden">
           <img
             src={item.imageUrl}
             alt={`Aperçu du site ${item.title || "client"}`}
             loading="lazy"
             decoding="async"
+            referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-top"
           />
         </div>

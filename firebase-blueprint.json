@@ -27,7 +27,7 @@
         },
         "content": {
           "type": "object",
-          "description": "Structure complète du contenu éditorial du site (nav, hero, marquee, problemSolution, flow, offers, faq, finalCta, footer incluant whatsapp)."
+          "description": "Structure complète du contenu éditorial du site (nav, hero, marquee, problemSolution, flow, offers, faq, finalCta, footer, payment)."
         },
         "updatedBy": {
           "type": "string",

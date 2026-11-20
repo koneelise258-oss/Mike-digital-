@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ExternalLink, Sparkles, Star } from "lucide-react";
 import { useSiteConfig } from "../context/SiteConfigContext";
 import { CreationPreviewCard } from "../components/CreationPreviewCard";
+import { isSafeExternalUrl } from "../lib/logoUtils";
 import { Reveal } from "../components/Reveal";
 
 type CategoryFilter = "all" | "ecommerce" | "vitrine" | "sur-mesure";
@@ -21,9 +22,7 @@ const CATEGORY_BADGE: Record<"ecommerce" | "vitrine" | "sur-mesure", string> = {
 };
 
 function isSafeHttpUrl(url: string): boolean {
-  const trimmed = url.trim();
-  if (!trimmed) return false;
-  return trimmed.startsWith("https://") || trimmed.startsWith("http://");
+  return isSafeExternalUrl(url);
 }
 
 export default function PortfolioPage() {

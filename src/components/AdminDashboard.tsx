@@ -16,6 +16,7 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
+  CreditCard,
   Crop,
   ExternalLink,
   FileText,
@@ -39,6 +40,7 @@ import {
 } from "lucide-react";
 import {
   DEFAULT_OFFER_TIERS,
+  DEFAULT_PAYMENT_SETTINGS,
   DEFAULT_SITE_CONFIG,
   type LogoStyleConfig,
   type SiteConfigData,
@@ -58,6 +60,14 @@ import { isEmail, isPhone, mailtoUrl, whatsappUrl } from "../lib/wizard";
 import { BrandMark } from "./BrandMark";
 import { CreationPreviewCard } from "./CreationPreviewCard";
 import { LogoCropEditor } from "./LogoCropEditor";
+import {
+  GooglePayLogo,
+  MoovMoneyLogo,
+  MtnMomoLogo,
+  OrangeMoneyLogo,
+  PayPalLogo,
+  WaveLogo,
+} from "./PaymentLogos";
 
 type AdminTab =
   | "brand"
@@ -65,6 +75,7 @@ type AdminTab =
   | "marquee_problem"
   | "flow"
   | "offers"
+  | "payment"
   | "portfolio"
   | "faq"
   | "contact_footer"
@@ -81,6 +92,7 @@ const TAB_ITEMS: { id: AdminTab; label: string; icon: typeof ImageIcon }[] = [
   { id: "marquee_problem", label: "Secteurs & Comparatif", icon: LayoutGrid },
   { id: "flow", label: "Démo Motion", icon: Play },
   { id: "offers", label: "Offres & Tarifs", icon: Tag },
+  { id: "payment", label: "Paiements", icon: CreditCard },
   { id: "portfolio", label: "Nos créations & Avis", icon: Briefcase },
   { id: "faq", label: "FAQ", icon: HelpCircle },
   { id: "contact_footer", label: "Contact & Pied de page", icon: Mail },
@@ -3567,6 +3579,188 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                 </section>
               </div>
             )}
+
+            {/* TAB PAYMENT: GOOGLE PAY, PAYPAL & MOBILE MONEY CI */}
+            {activeTab === "payment" && (() => {
+              const payment = draft.content.payment ?? DEFAULT_PAYMENT_SETTINGS;
+              const patchPayment = (
+                patch: Partial<typeof DEFAULT_PAYMENT_SETTINGS>,
+              ) =>
+                updateDraft((p) => ({
+                  ...p,
+                  content: {
+                    ...p.content,
+                    payment: {
+                      ...(p.content.payment ?? DEFAULT_PAYMENT_SETTINGS),
+                      ...patch,
+                    },
+                  },
+                }));
+
+              return (
+                <div className="space-y-6">
+                  <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-sm font-semibold">
+                          Page dédiée au paiement (/paiement)
+                        </h2>
+                        <p className="text-xs text-[#6B6B72] mt-0.5">
+                          Configure ici tes coordonnées d’encaissement. Laisse un champ vide si tu ne souhaites pas activer un opérateur pour le moment.
+                        </p>
+                      </div>
+                      <a
+                        href="/paiement"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F5F2] border border-black/10 px-3.5 py-1.5 text-xs font-medium text-[#0E0E10] hover:border-black/25 transition-colors"
+                      >
+                        <span>Voir /paiement</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FieldInput
+                        label="Sur-titre (eyebrow)"
+                        value={payment.eyebrow}
+                        onChange={(val) => patchPayment({ eyebrow: val })}
+                      />
+                      <FieldInput
+                        label="Nom du bénéficiaire affiché (Mobile Money CI)"
+                        value={payment.accountHolderName}
+                        onChange={(val) => patchPayment({ accountHolderName: val })}
+                      />
+                    </div>
+
+                    <FieldInput
+                      label="Titre principal"
+                      value={payment.title}
+                      onChange={(val) => patchPayment({ title: val })}
+                    />
+
+                    <FieldTextarea
+                      label="Sous-titre d’introduction"
+                      value={payment.subtitle}
+                      onChange={(val) => patchPayment({ subtitle: val })}
+                    />
+                  </section>
+
+                  <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div>
+                      <h3 className="text-sm font-semibold">
+                        Mobile Money Côte d’Ivoire (FCFA / XOF)
+                      </h3>
+                      <p className="text-xs text-[#6B6B72] mt-0.5">
+                        Les montants en euros sont convertis automatiquement au taux officiel (1 € = 655,957 FCFA) sur la page de paiement.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="rounded-xl bg-[#F6F5F2]/70 border border-black/6 p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <OrangeMoneyLogo className="h-6 w-auto" />
+                          <span className="text-[11px] font-medium text-[#6B6B72]">
+                            Orange Money CI
+                          </span>
+                        </div>
+                        <FieldInput
+                          label="Numéro Orange Money (ex. +225 07 00 00 00 00)"
+                          value={payment.orangeMoneyNumber}
+                          onChange={(val) => patchPayment({ orangeMoneyNumber: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2]/70 border border-black/6 p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <MtnMomoLogo className="h-6 w-auto" />
+                          <span className="text-[11px] font-medium text-[#6B6B72]">
+                            MTN MoMo CI
+                          </span>
+                        </div>
+                        <FieldInput
+                          label="Numéro MTN MoMo (ex. +225 05 00 00 00 00)"
+                          value={payment.mtnMoneyNumber}
+                          onChange={(val) => patchPayment({ mtnMoneyNumber: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2]/70 border border-black/6 p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <MoovMoneyLogo className="h-6 w-auto" />
+                          <span className="text-[11px] font-medium text-[#6B6B72]">
+                            Moov Money CI
+                          </span>
+                        </div>
+                        <FieldInput
+                          label="Numéro Moov Money (ex. +225 01 00 00 00 00)"
+                          value={payment.moovMoneyNumber}
+                          onChange={(val) => patchPayment({ moovMoneyNumber: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2]/70 border border-black/6 p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <WaveLogo className="h-6 w-auto" />
+                          <span className="text-[11px] font-medium text-[#6B6B72]">
+                            Wave Côte d’Ivoire
+                          </span>
+                        </div>
+                        <FieldInput
+                          label="Numéro Wave CI (ex. +225 07 00 00 00 00)"
+                          value={payment.waveNumber}
+                          onChange={(val) => patchPayment({ waveNumber: val })}
+                        />
+                      </div>
+                    </div>
+                  </section>
+
+                  <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <h3 className="text-sm font-semibold">
+                      PayPal & Google Pay (EUR)
+                    </h3>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="rounded-xl bg-[#F6F5F2]/70 border border-black/6 p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <PayPalLogo className="h-6 w-auto" />
+                          <span className="text-[11px] font-medium text-[#6B6B72]">
+                            PayPal Express / PayPal.me
+                          </span>
+                        </div>
+                        <FieldInput
+                          label="Identifiant PayPal.me (ex. mikedigital) ou E-mail PayPal"
+                          value={payment.paypalHandleOrEmail}
+                          onChange={(val) => patchPayment({ paypalHandleOrEmail: val })}
+                        />
+                        <p className="text-[11px] text-[#6B6B72] leading-relaxed">
+                          Un lien pré-rempli avec le montant exact de la formule (5 €, 8 €, 50 €, 200 €, 400 €) est généré automatiquement.
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2]/70 border border-black/6 p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <GooglePayLogo className="h-6 w-auto" />
+                          <span className="text-[11px] font-medium text-[#6B6B72]">
+                            Google Pay Checkout
+                          </span>
+                        </div>
+                        <FieldInput
+                          label="Lien de paiement HTTPS compatible Google Pay (Stripe / SumUp / Paystack)"
+                          value={payment.googlePayUrl}
+                          onChange={(val) => patchPayment({ googlePayUrl: val })}
+                        />
+                        <FieldInput
+                          label="ID Marchand Google Pay (optionnel)"
+                          value={payment.googlePayMerchantId}
+                          onChange={(val) => patchPayment({ googlePayMerchantId: val })}
+                        />
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              );
+            })()}
 
             {/* TAB 8: LEADS INBOX */}
             {activeTab === "leads" && (

@@ -1,5 +1,103 @@
 const MAX_LOGO_LENGTH = 175000;
 
+export function isSafeImageSrc(src: string | undefined | null): boolean {
+  const trimmed = String(src ?? "").trim();
+  if (!trimmed) return false;
+  if (
+    /^data:image\/(png|jpeg|jpg|webp|svg\+xml);(base64|utf8),/i.test(trimmed)
+  ) {
+    return true;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password;
+  } catch {
+    return false;
+  }
+}
+
+export function isSafeHexColor(value: string | undefined | null, fallback = "#E9E1D6"): string {
+  const trimmed = String(value ?? "").trim();
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmed)
+    ? trimmed
+    : fallback;
+}
+
+export function isSafeExternalUrl(url: string | undefined | null): boolean {
+  const trimmed = String(url ?? "").trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return (
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      !parsed.username &&
+      !parsed.password
+    );
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeSvgMarkup(raw: string): string {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(raw, "image/svg+xml");
+  if (doc.querySelector("parsererror")) {
+    throw new Error("Le fichier SVG semble invalide ou corrompu.");
+  }
+  const root = doc.documentElement;
+  if (!root || root.tagName.toLowerCase() !== "svg") {
+    throw new Error("Le fichier SVG semble invalide.");
+  }
+
+  const forbiddenTags = [
+    "script",
+    "foreignobject",
+    "iframe",
+    "object",
+    "embed",
+    "link",
+    "meta",
+    "base",
+    "audio",
+    "video",
+    "form",
+    "input",
+    "textarea",
+    "button",
+  ];
+  for (const tag of forbiddenTags) {
+    const nodes = root.querySelectorAll(tag);
+    nodes.forEach((n) => n.remove());
+  }
+
+  const allElements = [root, ...Array.from(root.querySelectorAll("*"))];
+  for (const el of allElements) {
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      const val = attr.value.trim();
+
+      if (name.startsWith("on")) {
+        el.removeAttribute(attr.name);
+        continue;
+      }
+
+      if (name === "style" && /url\s*\(|expression\s*\(|@import/i.test(val)) {
+        el.removeAttribute(attr.name);
+        continue;
+      }
+
+      if (
+        (name === "href" || name === "xlink:href" || name === "src" || name === "action") &&
+        !val.startsWith("#")
+      ) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  }
+
+  return new XMLSerializer().serializeToString(root);
+}
+
 export async function processLogoFile(file: File): Promise<string> {
   if (!file) {
     throw new Error("Aucun fichier sélectionné.");
@@ -18,14 +116,7 @@ export async function processLogoFile(file: File): Promise<string> {
 
   if (file.type === "image/svg+xml") {
     const raw = await file.text();
-    const cleaned = raw
-      .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
-      .replace(/\son\w+="[^"]*"/gi, "")
-      .replace(/\son\w+='[^']*'/gi, "");
-
-    if (!cleaned.includes("<svg")) {
-      throw new Error("Le fichier SVG semble invalide.");
-    }
+    const cleaned = sanitizeSvgMarkup(raw);
 
     const encoded = `data:image/svg+xml;utf8,${encodeURIComponent(cleaned)}`;
     if (encoded.length > MAX_LOGO_LENGTH) {

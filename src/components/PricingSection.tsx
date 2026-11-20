@@ -16,18 +16,17 @@ export function PricingSection({ onSelectOffer }: PricingSectionProps) {
   const isFive = offers.tiers.length === 5;
 
   const gridClass = isFive
-    ? "grid-cols-1 md:grid-cols-6"
+    ? "grid-cols-1 lg:grid-cols-6 max-w-[540px] mx-auto lg:max-w-none"
     : offers.tiers.length === 2
-      ? "grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto"
+      ? "grid-cols-1 lg:grid-cols-2 max-w-[540px] lg:max-w-4xl mx-auto"
       : offers.tiers.length === 4 || offers.tiers.length >= 7
-        ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
-        : "grid-cols-1 lg:grid-cols-3";
+        ? "grid-cols-1 lg:grid-cols-4 max-w-[540px] mx-auto lg:max-w-none"
+        : "grid-cols-1 lg:grid-cols-3 max-w-[540px] mx-auto lg:max-w-none";
 
   const spanForIndex = (idx: number) => {
     if (!isFive) return "";
-    if (idx < 3) return "md:col-span-3 lg:col-span-2";
-    if (idx === 3) return "md:col-span-3 lg:col-span-3";
-    return "md:col-span-6 lg:col-span-3";
+    if (idx < 3) return "lg:col-span-2";
+    return "lg:col-span-3";
   };
 
   return (
@@ -76,8 +75,8 @@ export function PricingSection({ onSelectOffer }: PricingSectionProps) {
           })}
         </div>
 
-        <Reveal className="mt-8">
-          <div className="card-solid p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <Reveal className="mt-6">
+          <div className="card-solid p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <p className="text-base font-semibold text-[#0E0E10]">
                 Tu as un autre besoin ou un projet particulier ?
@@ -111,7 +110,7 @@ function OfferCard({
   compact: boolean;
   onSelect: () => void;
 }) {
-  const padClass = compact ? "p-6 sm:p-6" : "p-7 sm:p-8";
+  const padClass = compact ? "p-6" : "p-7 sm:p-8";
   const priceSize = compact ? "text-3xl sm:text-[2rem]" : "text-4xl";
 
   if (tier.featured) {
@@ -209,4 +208,3 @@ function OfferCard({
     </article>
   );
 }
-

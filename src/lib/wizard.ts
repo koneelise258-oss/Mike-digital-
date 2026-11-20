@@ -24,7 +24,7 @@ export interface Option {
 }
 
 export type Channel = "admin" | "whatsapp" | "email";
-export const STEP_COUNT = 7;
+export const STEP_COUNT = 6;
 
 export const SITE_TYPES: Option[] = [
   {
@@ -131,6 +131,7 @@ export interface WizardData {
   siteTypeOther: string;
   category: string;
   categoryOther: string;
+  businessName: string;
   description: string;
   productCount: string;
   assets: string[];
@@ -151,6 +152,7 @@ export const EMPTY_DRAFT: WizardData = {
   siteTypeOther: "",
   category: "",
   categoryOther: "",
+  businessName: "",
   description: "",
   productCount: "",
   assets: [],
@@ -182,36 +184,73 @@ export const categoryLabel = (d: WizardData) =>
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 export const isPhone = (v: string) => /^[+\d\s().-]{7,}$/.test(v.trim());
 
+export function budgetForOfferId(offerId: string): string {
+  switch (offerId) {
+    case "maquette":
+      return "maquette";
+    case "vitrine":
+    case "descriptive":
+      return "50-150";
+    case "ecommerce":
+      return "150-250";
+    case "pro":
+      return "300-400";
+    default:
+      return "discuss";
+  }
+}
+
+export function siteTypeForOfferId(offerId: string): string {
+  switch (offerId) {
+    case "maquette":
+      return "maquette";
+    case "vitrine":
+    case "descriptive":
+      return "vitrine";
+    case "ecommerce":
+      return "ecommerce";
+    case "pro":
+    case "sur-mesure":
+      return "sur-mesure";
+    case "autre":
+      return "autre";
+    default:
+      return "ecommerce";
+  }
+}
+
 export function canContinue(step: number, d: WizardData): boolean {
   switch (step) {
     case 0:
-      return Boolean(d.siteType) && (d.siteType !== "autre" || d.siteTypeOther.trim().length >= 3);
-    case 1:
-      return Boolean(d.category) && (d.category !== "autre" || d.categoryOther.trim().length >= 2);
-    case 2:
-      return d.description.trim().length >= 10;
-    case 3:
       return Boolean(d.offerId) && (d.offerId !== "autre" || d.offerOther.trim().length >= 3);
-    case 4:
+    case 1:
+      return (
+        Boolean(d.category) &&
+        (d.category !== "autre" || d.categoryOther.trim().length >= 2) &&
+        Boolean(d.siteType) &&
+        (d.siteType !== "autre" || d.siteTypeOther.trim().length >= 3)
+      );
+    case 2:
+      return d.businessName.trim().length >= 2 && d.description.trim().length >= 10;
+    case 3:
       return Boolean(d.budget && d.deadline);
-    case 5:
+    case 4:
       return d.name.trim().length >= 2 && (isEmail(d.contact) || isPhone(d.contact));
-    case 6:
+    case 5:
       return (
         d.consent &&
         canContinue(0, d) &&
         canContinue(1, d) &&
         canContinue(2, d) &&
         canContinue(3, d) &&
-        canContinue(4, d) &&
-        canContinue(5, d)
+        canContinue(4, d)
       );
     default:
       return false;
   }
 }
 
-const KEY = "md_wizard_v1";
+const KEY = "md_wizard_v2";
 
 export function loadDraft(): { data: WizardData; step: number } | null {
   try {
@@ -220,7 +259,7 @@ export function loadDraft(): { data: WizardData; step: number } | null {
     const p = JSON.parse(raw);
     return {
       data: { ...EMPTY_DRAFT, ...p.data, consent: false, website: "" },
-      step: Number(p.step) || 0,
+      step: Math.min(Math.max(Number(p.step) || 0, 0), STEP_COUNT - 1),
     };
   } catch {
     return null;
@@ -252,12 +291,18 @@ export function makeRef(): string {
   return "MD-" + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
 }
 
-export function buildLeadMessage(d: WizardData, ref: string, offerLabel: string): string {
+export function buildLeadMessage(
+  d: WizardData,
+  ref: string,
+  offerLabel: string,
+  paymentSummary?: string
+): string {
   return [
     `Bonjour Mike Digital, voici ma demande (réf. ${ref}) :`,
-    `• Type de site : ${siteTypeLabel(d)}`,
-    `• Activité : ${categoryLabel(d)}`,
     `• Formule : ${offerLabel}`,
+    `• Nom du business : ${d.businessName.trim()}`,
+    `• Type de business : ${categoryLabel(d)}`,
+    `• Type de site : ${siteTypeLabel(d)}`,
     `• Budget : ${labelOf(BUDGETS, d.budget)}`,
     `• Délai souhaité : ${labelOf(DEADLINES, d.deadline)}`,
     d.productCount ? `• Nombre de produits : ${labelOf(PRODUCT_COUNTS, d.productCount)}` : "",
@@ -268,6 +313,7 @@ export function buildLeadMessage(d: WizardData, ref: string, offerLabel: string)
     d.instagram.trim() ? `• Instagram / TikTok : ${d.instagram.trim()}` : "",
     `• Nom : ${d.name.trim()}`,
     `• Contact : ${d.contact.trim()}`,
+    paymentSummary ? `• Paiement : ${paymentSummary}` : "",
   ]
     .filter(Boolean)
     .join("\n");
