@@ -121,7 +121,7 @@ export async function saveSiteConfig(config: SiteConfigData, uid: string): Promi
   const path = "site_config/main";
   const ref = doc(db, "site_config", "main");
 
-  const rawLogo = config.logoDataUrl.trim().slice(0, 180000);
+  const rawLogo = config.logoDataUrl.trim().slice(0, 700000);
   const safeLogo =
     !rawLogo || /^data:image\/(png|jpeg|jpg|webp|svg\+xml);/i.test(rawLogo) ? rawLogo : "";
 

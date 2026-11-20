@@ -7,6 +7,7 @@
     color: #0E0E10;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -40,25 +41,81 @@
 .marquee-slow-track {
   display: flex;
   width: max-content;
-  animation: marquee-slow 36s linear infinite;
+  animation: marquee-slow 34s linear infinite;
+  will-change: transform;
 }
 
 .marquee-slow-track:hover {
   animation-play-state: paused;
 }
 
+/* Animations GPU légères pour la vitrine Motion Design du Hero */
+@keyframes hero-orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-8px, 10px, 0) scale(1.04);
+  }
+}
+
+@keyframes motion-dash-flow {
+  0% {
+    stroke-dashoffset: 340;
+  }
+  55% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes motion-frame-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.hero-orb-float {
+  animation: hero-orb-float 9s ease-in-out infinite;
+}
+
+.motion-frame-desktop {
+  animation: motion-frame-bob 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.motion-frame-mobile {
+  animation: motion-frame-bob 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: 0.6s;
+}
+
+.motion-dash-path {
+  stroke-dasharray: 340;
+  animation: motion-dash-flow 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee-slow-track {
+  .marquee-slow-track,
+  .hero-orb-float,
+  .motion-frame-desktop,
+  .motion-frame-mobile,
+  .motion-dash-path {
     animation: none;
   }
 }
 
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
+  transform: translate3d(0, 16px, 0);
   transition:
-    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal.is-in {
@@ -77,8 +134,8 @@
 @media (hover: hover) {
   .lift {
     transition:
-      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.25s ease;
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s ease;
   }
 
   .lift:hover {

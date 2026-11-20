@@ -40,8 +40,8 @@ export function FlowSection() {
           scrollTrigger: {
             trigger: ".flow",
             start: "top top",
-            end: "+=2400",
-            scrub: 1,
+            end: "+=2100",
+            scrub: 0.6,
             pin: true,
             anticipatePin: 1,
           },
@@ -204,11 +204,11 @@ export function FlowSection() {
           </div>
         </div>
 
-        <div className="lg:hidden grid grid-cols-1 gap-6">
+        <div className="lg:hidden grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
           {flow.steps.map((s, idx) => (
             <article
               key={s.id}
-              className="step rounded-[24px] border border-white/12 bg-[#16161A] p-6 flex flex-col gap-5"
+              className="step rounded-[24px] border border-white/12 bg-[#16161A] p-5 sm:p-6 flex flex-col justify-between gap-5"
             >
               <div>
                 <div className="flex items-baseline gap-2.5 mb-2">

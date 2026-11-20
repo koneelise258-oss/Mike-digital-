@@ -16,16 +16,17 @@ export function PricingSection({ onSelectOffer }: PricingSectionProps) {
   const isFive = offers.tiers.length === 5;
 
   const gridClass = isFive
-    ? "grid-cols-1 lg:grid-cols-6 max-w-[540px] mx-auto lg:max-w-none"
+    ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-6 max-w-[540px] md:max-w-none mx-auto"
     : offers.tiers.length === 2
-      ? "grid-cols-1 lg:grid-cols-2 max-w-[540px] lg:max-w-4xl mx-auto"
+      ? "grid-cols-1 md:grid-cols-2 max-w-[540px] md:max-w-4xl mx-auto"
       : offers.tiers.length === 4 || offers.tiers.length >= 7
-        ? "grid-cols-1 lg:grid-cols-4 max-w-[540px] mx-auto lg:max-w-none"
-        : "grid-cols-1 lg:grid-cols-3 max-w-[540px] mx-auto lg:max-w-none";
+        ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-4 max-w-[540px] md:max-w-none mx-auto"
+        : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-[540px] md:max-w-none mx-auto";
 
   const spanForIndex = (idx: number) => {
     if (!isFive) return "";
     if (idx < 3) return "lg:col-span-2";
+    if (idx === 4) return "md:col-span-2 md:max-w-[460px] md:mx-auto md:w-full lg:max-w-none lg:col-span-3";
     return "lg:col-span-3";
   };
 

@@ -14,6 +14,8 @@ const ThanksPage = lazy(() => import("./pages/ThanksPage"));
 const PortfolioPage = lazy(() => import("./pages/PortfolioPage"));
 const ModelsPage = lazy(() => import("./pages/ModelsPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
+const BranchesPage = lazy(() => import("./pages/BranchesPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
@@ -45,7 +47,12 @@ export default function App() {
     if (isAdmin) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+    const lenis = new Lenis({
+      lerp: 0.09,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      respectReducedMotion: true,
+    });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -113,20 +120,32 @@ export default function App() {
         description: `Inspire-toi de nos modèles pour ton site vitrine ou boutique en ligne ${brand}.`,
       },
       "/a-propos": {
-        title: `À propos · ${brand}`,
-        description: `${brand} accompagne les commerçants et indépendants pour passer des réseaux sociaux à un vrai site qui vend.`,
+        title: `À propos de MIKE · Fondée par Koné Massapi Béni Israël Élisé`,
+        description: `Découvre l'histoire, la vision, la mission et l'organisation multi-branches de MIKE, fondée et dirigée par Koné Massapi Béni Israël Élisé.`,
+      },
+      "/nos-branches": {
+        title: `Nos branches · MIKE`,
+        description: `Organisation de l'entreprise MIKE autour de ses branches opérationnelles spécialisées, dont MIKE Digital.`,
+      },
+      "/contact": {
+        title: `Contact et informations institutionnelles · MIKE`,
+        description: `Coordonnées et points de contact officiels de l'entreprise MIKE et de sa branche numérique MIKE Digital.`,
       },
       "/mentions-legales": {
-        title: `Mentions légales · ${brand}`,
-        description: `Mentions légales du site ${brand}.`,
+        title: `Mentions légales · MIKE`,
+        description: `Mentions légales de l'entreprise MIKE (fondée par Koné Massapi Béni Israël Élisé) et cadre réglementaire applicable en Côte d'Ivoire.`,
       },
       "/confidentialite": {
-        title: `Confidentialité · ${brand}`,
-        description: `Politique de confidentialité et protection des données personnelles sur ${brand}.`,
+        title: `Politique de confidentialité · MIKE`,
+        description: `Politique de confidentialité et protection des données personnelles sur le site de MIKE (Loi n° 2013-450).`,
+      },
+      "/cgu": {
+        title: `Conditions générales d'utilisation · MIKE`,
+        description: `Conditions générales d'utilisation du site institutionnel de l'entreprise MIKE.`,
       },
       "/cgv": {
-        title: `CGV · ${brand}`,
-        description: `Conditions générales de vente des prestations ${brand}.`,
+        title: `CGV · MIKE Digital`,
+        description: `Conditions générales de vente des prestations de la branche MIKE Digital.`,
       },
     };
 
@@ -225,8 +244,11 @@ export default function App() {
             <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="/modeles" element={<ModelsPage />} />
             <Route path="/a-propos" element={<AboutPage />} />
+            <Route path="/nos-branches" element={<BranchesPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/mentions-legales" element={<LegalPage kind="mentions" />} />
             <Route path="/confidentialite" element={<LegalPage kind="privacy" />} />
+            <Route path="/cgu" element={<LegalPage kind="cgu" />} />
             <Route path="/cgv" element={<LegalPage kind="cgv" />} />
             <Route path="/gestion-md/*" element={<AdminPage />} />
             <Route path="*" element={<NotFoundPage />} />

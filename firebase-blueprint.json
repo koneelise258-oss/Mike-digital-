@@ -13,8 +13,8 @@
         },
         "logoDataUrl": {
           "type": "string",
-          "maxLength": 180000,
-          "description": "Logo encodé (Data URL WebP/PNG/SVG optimisée ou chaîne vide par défaut)."
+          "maxLength": 700000,
+          "description": "Logo encodé en qualité HD (Data URL PNG/WebP/SVG ou chaîne vide par défaut)."
         },
         "logoMode": {
           "type": "string",
@@ -27,7 +27,7 @@
         },
         "content": {
           "type": "object",
-          "description": "Structure complète du contenu éditorial du site (nav, hero, marquee, problemSolution, flow, offers, faq, finalCta, footer, payment)."
+          "description": "Structure complète du contenu éditorial du site (nav, hero, marquee, problemSolution, flow, offers, faq, finalCta, footer, payment, aboutLegal)."
         },
         "updatedBy": {
           "type": "string",

@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   ArrowUp,
   Briefcase,
+  Building2,
   Check,
   CheckCircle2,
   CreditCard,
@@ -39,6 +40,7 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  DEFAULT_ABOUT_LEGAL,
   DEFAULT_OFFER_TIERS,
   DEFAULT_PAYMENT_SETTINGS,
   DEFAULT_SITE_CONFIG,
@@ -78,6 +80,7 @@ type AdminTab =
   | "payment"
   | "portfolio"
   | "faq"
+  | "about_legal"
   | "contact_footer"
   | "leads";
 
@@ -95,6 +98,7 @@ const TAB_ITEMS: { id: AdminTab; label: string; icon: typeof ImageIcon }[] = [
   { id: "payment", label: "Paiements", icon: CreditCard },
   { id: "portfolio", label: "Nos créations & Avis", icon: Briefcase },
   { id: "faq", label: "FAQ", icon: HelpCircle },
+  { id: "about_legal", label: "À propos & Légal", icon: Building2 },
   { id: "contact_footer", label: "Contact & Pied de page", icon: Mail },
   { id: "leads", label: "Demandes reçues", icon: Inbox },
 ];
@@ -726,10 +730,10 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                   {/* Logo Upload & Config */}
                   <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-5">
                     <div>
-                      <h2 className="text-base font-semibold text-[#0E0E10]">Logo du site</h2>
+                      <h2 className="text-base font-semibold text-[#0E0E10]">Logo du site (Qualité HD)</h2>
                       <p className="text-xs text-[#6B6B72] mt-1">
-                        Importe ton logo (PNG, JPG, WebP ou SVG). Il est automatiquement optimisé et
-                        affiché dans la barre de navigation et le pied de page.
+                        Importe ton logo (PNG, JPG, WebP ou SVG). Ta qualité HD d&apos;origine est
+                        conservée sans compression destructive (jusqu&apos;à ~700 Ko).
                       </p>
                     </div>
 
@@ -837,7 +841,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                               Glisse ton fichier ici
                             </p>
                             <p className="text-xs text-[#6B6B72] mt-0.5">
-                              PNG, JPG, WebP ou SVG (transparent conseillé)
+                              PNG, JPG, WebP ou SVG en HD (fond transparent conseillé)
                             </p>
                           </div>
                           <button
@@ -846,7 +850,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                             disabled={logoLoading}
                             className="btn-touch rounded-full bg-[#3B5BFF] text-white text-xs font-semibold px-5 py-2.5 cursor-pointer"
                           >
-                            {logoLoading ? "Optimisation..." : "Choisir un fichier"}
+                            {logoLoading ? "Importation HD..." : "Choisir un fichier"}
                           </button>
                         </div>
                       )}
@@ -1360,11 +1364,11 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
 
                 <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-4">
                   <h2 className="text-base font-semibold text-[#0E0E10]">
-                    Carte vitrine du Hero (aperçu de droite)
+                    Vitrine Motion Design du Hero (aperçu de droite)
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FieldInput
-                      label="Nom de la boutique démo"
+                      label="Titre du studio digital"
                       value={draft.content.hero.previewCard.storeName}
                       onChange={(val) =>
                         updateDraft((p) => ({
@@ -1380,7 +1384,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                       }
                     />
                     <FieldInput
-                      label="Statut"
+                      label="Sous-titre / statut motion"
                       value={draft.content.hero.previewCard.status}
                       onChange={(val) =>
                         updateDraft((p) => ({
@@ -1400,9 +1404,9 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {[0, 1].map((idx) => (
                       <div key={idx} className="rounded-xl bg-[#F6F5F2] p-4 space-y-2.5">
-                        <p className="text-xs font-semibold">Produit démo {idx + 1}</p>
+                        <p className="text-xs font-semibold">Module digital {idx + 1}</p>
                         <FieldInput
-                          label="Nom du produit"
+                          label="Titre du module"
                           value={draft.content.hero.previewCard.products[idx].name}
                           onChange={(val) =>
                             updateDraft((p) => {
@@ -1452,7 +1456,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                             }
                           />
                           <FieldInput
-                            label="Prix"
+                            label="Indicateur (ex. 60 FPS)"
                             value={draft.content.hero.previewCard.products[idx].price}
                             onChange={(val) =>
                               updateDraft((p) => {
@@ -1481,7 +1485,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FieldInput
-                      label="Total panier affiché"
+                      label="Signature / Entreprise affichée"
                       value={draft.content.hero.previewCard.cartTotal}
                       onChange={(val) =>
                         updateDraft((p) => ({
@@ -1497,7 +1501,7 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                       }
                     />
                     <FieldInput
-                      label="Bouton de paiement démo"
+                      label="Libellé du bouton d'action"
                       value={draft.content.hero.previewCard.checkoutLabel}
                       onChange={(val) =>
                         updateDraft((p) => ({
@@ -2625,7 +2629,76 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                                   />
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                  <div>
+                                    <label className="block text-[11px] font-medium text-[#6B6B72] mb-1">
+                                      Catégorie (axe MIKE)
+                                    </label>
+                                    <select
+                                      value={
+                                        item.nature ??
+                                        (item.category === "sur-mesure"
+                                          ? "projet-numerique"
+                                          : "site-web")
+                                      }
+                                      onChange={(e) => {
+                                        const nature = e.target.value as NonNullable<
+                                          typeof item.nature
+                                        >;
+                                        updateDraft((p) => {
+                                          const items = [...p.content.portfolio.items];
+                                          items[idx] = { ...items[idx], nature };
+                                          return {
+                                            ...p,
+                                            content: {
+                                              ...p.content,
+                                              portfolio: { ...p.content.portfolio, items },
+                                            },
+                                          };
+                                        });
+                                      }}
+                                      className="w-full rounded-xl bg-white border border-black/10 px-3 py-2.5 text-sm text-[#0E0E10] focus:outline-none focus:border-[#3B5BFF]"
+                                    >
+                                      <option value="site-web">Site web réalisé</option>
+                                      <option value="projet-numerique">Projet numérique</option>
+                                      <option value="solution-innovation">
+                                        Solution & innovation
+                                      </option>
+                                      <option value="en-developpement">
+                                        Projet en développement
+                                      </option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block text-[11px] font-medium text-[#6B6B72] mb-1">
+                                      Statut
+                                    </label>
+                                    <select
+                                      value={item.status ?? "En ligne"}
+                                      onChange={(e) => {
+                                        const status = e.target.value as NonNullable<
+                                          typeof item.status
+                                        >;
+                                        updateDraft((p) => {
+                                          const items = [...p.content.portfolio.items];
+                                          items[idx] = { ...items[idx], status };
+                                          return {
+                                            ...p,
+                                            content: {
+                                              ...p.content,
+                                              portfolio: { ...p.content.portfolio, items },
+                                            },
+                                          };
+                                        });
+                                      }}
+                                      className="w-full rounded-xl bg-white border border-black/10 px-3 py-2.5 text-sm text-[#0E0E10] focus:outline-none focus:border-[#3B5BFF]"
+                                    >
+                                      <option value="En ligne">En ligne</option>
+                                      <option value="Livré">Livré</option>
+                                      <option value="Solution active">Solution active</option>
+                                      <option value="En développement">En développement</option>
+                                    </select>
+                                  </div>
                                   <div>
                                     <label className="block text-[11px] font-medium text-[#6B6B72] mb-1">
                                       Type de site
@@ -3579,6 +3652,401 @@ export function AdminDashboard({ config, onBackToSite }: AdminDashboardProps) {
                 </section>
               </div>
             )}
+
+            {/* TAB ABOUT & LEGAL & BRANCHES */}
+            {activeTab === "about_legal" && (() => {
+              const aboutLegal = {
+                ...DEFAULT_ABOUT_LEGAL,
+                ...(draft.content.aboutLegal ?? {}),
+                branches:
+                  draft.content.aboutLegal?.branches &&
+                  draft.content.aboutLegal.branches.length > 0
+                    ? draft.content.aboutLegal.branches
+                    : DEFAULT_ABOUT_LEGAL.branches,
+              };
+              const patchAboutLegal = (patch: Partial<typeof DEFAULT_ABOUT_LEGAL>) =>
+                updateDraft((p) => ({
+                  ...p,
+                  content: {
+                    ...p.content,
+                    aboutLegal: {
+                      ...DEFAULT_ABOUT_LEGAL,
+                      ...(p.content.aboutLegal ?? {}),
+                      ...patch,
+                    },
+                  },
+                }));
+
+              return (
+                <div className="space-y-6">
+                  {/* Bloc 1 : Identité institutionnelle & Coordonnées légales */}
+                  <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-base font-semibold text-[#0E0E10]">
+                          Entreprise, Contact & Mentions légales
+                        </h2>
+                        <p className="text-xs text-[#6B6B72] mt-0.5">
+                          Complète ici les informations légales officielles (RCCM, siège, téléphone,
+                          hébergeur). Les champs vides restent clairement signalés comme « à
+                          compléter » sans inventer de fausses données.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <a
+                          href="/contact"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F6F5F2] border border-black/10 px-3 py-1 text-xs font-medium text-[#0E0E10]"
+                        >
+                          <span>/contact</span>
+                          <ExternalLink size={12} />
+                        </a>
+                        <a
+                          href="/mentions-legales"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F6F5F2] border border-black/10 px-3 py-1 text-xs font-medium text-[#0E0E10]"
+                        >
+                          <span>Mentions</span>
+                          <ExternalLink size={12} />
+                        </a>
+                        <a
+                          href="/confidentialite"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F6F5F2] border border-black/10 px-3 py-1 text-xs font-medium text-[#0E0E10]"
+                        >
+                          <span>Confidentialité</span>
+                          <ExternalLink size={12} />
+                        </a>
+                        <a
+                          href="/cgu"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F6F5F2] border border-black/10 px-3 py-1 text-xs font-medium text-[#0E0E10]"
+                        >
+                          <span>CGU</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FieldInput
+                        label="Nom de l'entreprise principale"
+                        value={aboutLegal.companyName}
+                        onChange={(val) => patchAboutLegal({ companyName: val })}
+                      />
+                      <FieldInput
+                        label="Fondateur"
+                        value={aboutLegal.ownerName}
+                        onChange={(val) => patchAboutLegal({ ownerName: val })}
+                      />
+                      <FieldInput
+                        label="Fonction du fondateur"
+                        value={aboutLegal.ownerRole}
+                        onChange={(val) => patchAboutLegal({ ownerRole: val })}
+                      />
+                      <FieldInput
+                        label="Forme juridique (ex. Entreprise individuelle / SARL)"
+                        value={aboutLegal.legalStatus}
+                        onChange={(val) => patchAboutLegal({ legalStatus: val })}
+                      />
+                      <FieldInput
+                        label="Numéro RCCM / Compte Contribuable (à compléter)"
+                        value={aboutLegal.registration}
+                        onChange={(val) => patchAboutLegal({ registration: val })}
+                      />
+                      <FieldInput
+                        label="Téléphone officiel (à compléter)"
+                        value={aboutLegal.phone}
+                        onChange={(val) => patchAboutLegal({ phone: val })}
+                      />
+                      <FieldInput
+                        label="Adresse du siège social (à compléter)"
+                        value={aboutLegal.address}
+                        onChange={(val) => patchAboutLegal({ address: val })}
+                      />
+                      <FieldInput
+                        label="Durée de conservation des données"
+                        value={aboutLegal.retentionPeriod}
+                        onChange={(val) => patchAboutLegal({ retentionPeriod: val })}
+                      />
+                    </div>
+
+                    <FieldInput
+                      label="Hébergeur du site web (nom, raison sociale et adresse — à compléter)"
+                      value={aboutLegal.hostDetails}
+                      onChange={(val) => patchAboutLegal({ hostDetails: val })}
+                    />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FieldTextarea
+                        label="CGV — Modalités de paiement"
+                        value={aboutLegal.cgvPaymentTerms}
+                        onChange={(val) => patchAboutLegal({ cgvPaymentTerms: val })}
+                      />
+                      <FieldTextarea
+                        label="CGV — Responsabilité et litiges"
+                        value={aboutLegal.cgvLiability}
+                        onChange={(val) => patchAboutLegal({ cgvLiability: val })}
+                      />
+                    </div>
+                  </section>
+
+                  {/* Bloc 2 : Nos branches (architecture évolutive) */}
+                  <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-base font-semibold text-[#0E0E10]">
+                          Nos branches (/nos-branches)
+                        </h2>
+                        <p className="text-xs text-[#6B6B72] mt-0.5">
+                          Gère les branches opérationnelles de {aboutLegal.companyName} et ajoutes-en
+                          de nouvelles lorsque de nouvelles activités sont officiellement lancées.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href="/nos-branches"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F6F5F2] border border-black/10 px-3 py-1.5 text-xs font-medium text-[#0E0E10]"
+                        >
+                          <span>Voir /nos-branches</span>
+                          <ExternalLink size={12} />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            patchAboutLegal({
+                              branches: [
+                                ...aboutLegal.branches,
+                                {
+                                  id: `branche_${Date.now()}`,
+                                  name: "Nouvelle branche MIKE",
+                                  domain: "Domaine d'activité",
+                                  status: "Branche active",
+                                  description: "Description de la branche et de sa mission.",
+                                  services: ["Service principal"],
+                                  ctaLabel: "Contacter MIKE",
+                                  ctaHref: "/contact",
+                                },
+                              ],
+                            })
+                          }
+                          className="btn-touch inline-flex items-center gap-1.5 rounded-full bg-[#3B5BFF] text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        >
+                          <Plus size={14} />
+                          <span>Ajouter une branche</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      {aboutLegal.branches.map((branch, bIdx) => (
+                        <div key={branch.id} className="rounded-xl bg-[#F6F5F2] p-4 space-y-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-xs font-semibold text-[#0E0E10]">
+                              Branche {bIdx + 1} · {branch.name || "Sans nom"}
+                            </span>
+                            {aboutLegal.branches.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  patchAboutLegal({
+                                    branches: aboutLegal.branches.filter((_, i) => i !== bIdx),
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 text-xs text-[#6B6B72] hover:text-red-600 cursor-pointer"
+                              >
+                                <Trash2 size={14} />
+                                <span>Supprimer</span>
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <FieldInput
+                              label="Nom de la branche"
+                              value={branch.name}
+                              onChange={(val) => {
+                                const next = [...aboutLegal.branches];
+                                next[bIdx] = { ...next[bIdx], name: val };
+                                patchAboutLegal({ branches: next });
+                              }}
+                            />
+                            <FieldInput
+                              label="Domaine d'activité"
+                              value={branch.domain}
+                              onChange={(val) => {
+                                const next = [...aboutLegal.branches];
+                                next[bIdx] = { ...next[bIdx], domain: val };
+                                patchAboutLegal({ branches: next });
+                              }}
+                            />
+                            <FieldInput
+                              label="Statut"
+                              value={branch.status}
+                              onChange={(val) => {
+                                const next = [...aboutLegal.branches];
+                                next[bIdx] = { ...next[bIdx], status: val };
+                                patchAboutLegal({ branches: next });
+                              }}
+                            />
+                          </div>
+
+                          <FieldTextarea
+                            label="Description de la branche"
+                            value={branch.description}
+                            onChange={(val) => {
+                              const next = [...aboutLegal.branches];
+                              next[bIdx] = { ...next[bIdx], description: val };
+                              patchAboutLegal({ branches: next });
+                            }}
+                          />
+
+                          <StringListEditor
+                            label="Domaines d'intervention"
+                            items={branch.services}
+                            onChange={(services) => {
+                              const next = [...aboutLegal.branches];
+                              next[bIdx] = { ...next[bIdx], services };
+                              patchAboutLegal({ branches: next });
+                            }}
+                            addLabel="Ajouter un domaine"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Bloc 3 : Page À propos de MIKE (/a-propos) */}
+                  <section className="bg-white border border-black/8 rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-base font-semibold text-[#0E0E10]">
+                          Page À propos de MIKE (/a-propos)
+                        </h2>
+                        <p className="text-xs text-[#6B6B72] mt-0.5">
+                          Tous les chapitres institutionnels de MIKE et le mot du fondateur Koné
+                          Massapi Béni Israël Élisé.
+                        </p>
+                      </div>
+                      <a
+                        href="/a-propos"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F5F2] border border-black/10 px-3.5 py-1.5 text-xs font-medium text-[#0E0E10] hover:border-black/25 transition-colors"
+                      >
+                        <span>Voir /a-propos</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    </div>
+
+                    <FieldInput
+                      label="Titre principal (/a-propos)"
+                      value={aboutLegal.aboutTitle}
+                      onChange={(val) => patchAboutLegal({ aboutTitle: val })}
+                    />
+
+                    <div className="grid grid-cols-1 gap-4 pt-1">
+                      <div className="rounded-xl bg-[#F6F5F2] p-4 space-y-3">
+                        <FieldInput
+                          label="Titre — Histoire et vision"
+                          value={aboutLegal.historyHeading}
+                          onChange={(val) => patchAboutLegal({ historyHeading: val })}
+                        />
+                        <FieldTextarea
+                          label="Texte — Histoire et vision"
+                          value={aboutLegal.historyBody}
+                          onChange={(val) => patchAboutLegal({ historyBody: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2] p-4 space-y-3">
+                        <FieldInput
+                          label="Titre — Identité et philosophie"
+                          value={aboutLegal.philosophyHeading}
+                          onChange={(val) => patchAboutLegal({ philosophyHeading: val })}
+                        />
+                        <FieldTextarea
+                          label="Texte — Identité et philosophie"
+                          value={aboutLegal.philosophyBody}
+                          onChange={(val) => patchAboutLegal({ philosophyBody: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2] p-4 space-y-3">
+                        <FieldInput
+                          label="Titre — Notre mission"
+                          value={aboutLegal.methodHeading}
+                          onChange={(val) => patchAboutLegal({ methodHeading: val })}
+                        />
+                        <FieldTextarea
+                          label="Texte — Notre mission"
+                          value={aboutLegal.methodBody}
+                          onChange={(val) => patchAboutLegal({ methodBody: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2] p-4 space-y-3">
+                        <FieldInput
+                          label="Titre — Nos ambitions"
+                          value={aboutLegal.ambitionsHeading}
+                          onChange={(val) => patchAboutLegal({ ambitionsHeading: val })}
+                        />
+                        <FieldTextarea
+                          label="Texte — Nos ambitions"
+                          value={aboutLegal.ambitionsBody}
+                          onChange={(val) => patchAboutLegal({ ambitionsBody: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2] p-4 space-y-3">
+                        <FieldInput
+                          label="Titre — Organisation en branches"
+                          value={aboutLegal.branchesOverviewHeading}
+                          onChange={(val) => patchAboutLegal({ branchesOverviewHeading: val })}
+                        />
+                        <FieldTextarea
+                          label="Texte — Organisation en branches"
+                          value={aboutLegal.branchesOverviewBody}
+                          onChange={(val) => patchAboutLegal({ branchesOverviewBody: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2] p-4 space-y-3">
+                        <FieldInput
+                          label="Titre — Innovation et entrepreneuriat"
+                          value={aboutLegal.innovationHeading}
+                          onChange={(val) => patchAboutLegal({ innovationHeading: val })}
+                        />
+                        <FieldTextarea
+                          label="Texte — Innovation et entrepreneuriat"
+                          value={aboutLegal.innovationBody}
+                          onChange={(val) => patchAboutLegal({ innovationBody: val })}
+                        />
+                      </div>
+
+                      <div className="rounded-xl bg-[#F6F5F2] p-4 space-y-3">
+                        <FieldInput
+                          label="Titre — Mot du fondateur (Koné Massapi Béni Israël Élisé)"
+                          value={aboutLegal.founderWordHeading}
+                          onChange={(val) => patchAboutLegal({ founderWordHeading: val })}
+                        />
+                        <FieldTextarea
+                          label="Texte — Mot du fondateur"
+                          value={aboutLegal.founderWordBody}
+                          onChange={(val) => patchAboutLegal({ founderWordBody: val })}
+                        />
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              );
+            })()}
 
             {/* TAB PAYMENT: GOOGLE PAY, PAYPAL & MOBILE MONEY CI */}
             {activeTab === "payment" && (() => {

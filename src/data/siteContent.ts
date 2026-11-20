@@ -59,6 +59,8 @@ export interface PortfolioItem {
   title: string;
   sector: string;
   category: "ecommerce" | "vitrine" | "sur-mesure";
+  nature?: "site-web" | "projet-numerique" | "solution-innovation" | "en-developpement";
+  status?: "En ligne" | "Livré" | "En développement" | "Solution active";
   delivery: string;
   result: string;
   description: string;
@@ -196,6 +198,46 @@ export interface SiteEditorContent {
     moovMoneyNumber: string;
     waveNumber: string;
   };
+  aboutLegal?: {
+    aboutTitle: string;
+    historyHeading: string;
+    historyBody: string;
+    philosophyHeading: string;
+    philosophyBody: string;
+    methodHeading: string;
+    methodBody: string;
+    ambitionsHeading: string;
+    ambitionsBody: string;
+    branchesOverviewHeading: string;
+    branchesOverviewBody: string;
+    innovationHeading: string;
+    innovationBody: string;
+    founderWordHeading: string;
+    founderWordBody: string;
+    promiseHeading: string;
+    promiseBody: string;
+    companyName: string;
+    ownerName: string;
+    ownerRole: string;
+    legalStatus: string;
+    address: string;
+    phone: string;
+    registration: string;
+    hostDetails: string;
+    retentionPeriod: string;
+    cgvPaymentTerms: string;
+    cgvLiability: string;
+    branches: {
+      id: string;
+      name: string;
+      domain: string;
+      status: string;
+      description: string;
+      services: string[];
+      ctaLabel: string;
+      ctaHref: string;
+    }[];
+  };
 }
 
 export interface SiteConfigData {
@@ -226,6 +268,65 @@ export const DEFAULT_PAYMENT_SETTINGS = {
   mtnMoneyNumber: "",
   moovMoneyNumber: "",
   waveNumber: "",
+};
+
+export const DEFAULT_ABOUT_LEGAL = {
+  aboutTitle: "MIKE — Une entreprise structurée pour bâtir durablement",
+  historyHeading: "Notre histoire et notre vision",
+  historyBody:
+    "MIKE est une entreprise fondée et dirigée par Koné Massapi Béni Israël Élisé avec une conviction claire : construire une maison mère solide capable de développer, sous une identité commune exigeante, des activités utiles, modernes et accessibles. Dès l'origine, MIKE a été pensée non pas comme une entité isolée sur un seul métier, mais comme une structure principale appelée à porter plusieurs pôles d'expertise complémentaires.",
+  philosophyHeading: "Notre identité et notre philosophie",
+  philosophyBody:
+    "Chez MIKE, chaque projet repose sur la clarté, la rigueur d'exécution et le respect de l'utilisateur final. Nous privilégions les solutions concrètes, compréhensibles et durables plutôt que les effets de mode. L'identité MIKE incarne l'engagement qualité et la vision d'ensemble ; chaque branche opérationnelle en traduit les standards sur son terrain.",
+  methodHeading: "Notre mission",
+  methodBody:
+    "Concevoir et déployer des services et des outils fiables qui apportent une valeur réelle aux entrepreneurs, aux organisations et aux particuliers. Chaque initiative portée par MIKE vise à simplifier le quotidien, renforcer la crédibilité professionnelle et soutenir la croissance de ceux qui nous font confiance.",
+  ambitionsHeading: "Nos ambitions",
+  ambitionsBody:
+    "À moyen et long terme, MIKE ambitionne de consolider ses activités actuelles — à commencer par MIKE Digital — tout en structurant progressivement de nouvelles branches opérationnelles répondant à des besoins identifiés. Notre objectif est de bâtir un groupe multi-branches reconnu pour son sérieux, son utilité et sa capacité d'évolution.",
+  branchesOverviewHeading: "Une organisation autour de plusieurs branches",
+  branchesOverviewBody:
+    "MIKE constitue la marque principale et assure l'orientation stratégique, la gouvernance et la cohérence globale. Ses différentes branches développent chacune des activités et des services ciblés sous l'identité MIKE. Aujourd'hui, MIKE Digital porte le pôle consacré aux services numériques et à la création de sites web, au sein d'une architecture prête à accueillir d'autres branches spécialisées.",
+  innovationHeading: "Innovation et entrepreneuriat",
+  innovationBody:
+    "Nous abordons l'entrepreneuriat avec pragmatisme : écouter le terrain, concevoir des solutions sobres et performantes, itérer avec méthode et garantir une vraie autonomie à nos partenaires et clients. L'innovation chez MIKE se mesure à l'impact concret et à la facilité d'adoption.",
+  founderWordHeading: "Mot du fondateur — Koné Massapi Béni Israël Élisé",
+  founderWordBody:
+    "« Lorsque j'ai fondé MIKE, mon objectif n'était pas de créer une simple structure de circonstance, mais de poser les bases d'une entreprise capable d'évoluer avec son temps. Chaque branche qui se développe sous le nom MIKE partage la même exigence : faire les choses proprement, respecter chaque engagement et construire des projets dont nous pouvons être fiers dans la durée. »\n— Koné Massapi Béni Israël Élisé, Fondateur et dirigeant de MIKE",
+  promiseHeading: "Ce que garantit MIKE",
+  promiseBody:
+    "Un interlocuteur attentif, une transparence totale sur les engagements, et des réalisations pensées pour durer.",
+  companyName: "MIKE",
+  ownerName: "Koné Massapi Béni Israël Élisé",
+  ownerRole: "Fondateur et dirigeant",
+  legalStatus: "",
+  address: "",
+  phone: "",
+  registration: "",
+  hostDetails: "",
+  retentionPeriod: "24 mois",
+  cgvPaymentTerms:
+    "Les modalités de règlement des prestations proposées via la branche MIKE Digital sont précisées avant toute commande selon la formule choisie (de 5 € à 400 € ou sur devis) via les moyens disponibles sur le site.",
+  cgvLiability:
+    "MIKE et ses branches s'engagent à exécuter les prestations convenues conformément au périmètre validé avec le client. Tout différend fait l'objet d'une recherche préalable de solution amiable avant toute action devant les juridictions compétentes de Côte d'Ivoire.",
+  branches: [
+    {
+      id: "mike-digital",
+      name: "MIKE Digital",
+      domain: "Services numériques & création web",
+      status: "Branche active",
+      description:
+        "Branche spécialisée de MIKE dédiée à la conception de maquettes, sites vitrines, boutiques e-commerce et expériences digitales rapides, adaptées aux téléphones et ordinateurs.",
+      services: [
+        "Maquettes et conception d'interfaces web & mobiles",
+        "Sites vitrines professionnels et sur mesure",
+        "Boutiques e-commerce avec catalogue et parcours de commande",
+        "Accompagnement technique, maintenance et mises à jour",
+      ],
+      ctaLabel: "Découvrir les formules MIKE Digital",
+      ctaHref: "/#offres",
+    },
+  ],
 };
 
 export const DEFAULT_OFFER_TIERS: OfferTier[] = [
@@ -350,14 +451,14 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
         { value: 0, prefix: "", suffix: "%", label: "commission cachée" },
       ],
       previewCard: {
-        storeName: "Maison Awa · Boutique officielle",
-        status: "Paiement en ligne actif",
+        storeName: "MIKE Digital · Studio UI & Motion",
+        status: "Branche numérique de l'entreprise MIKE",
         products: [
-          { name: "Robe Lin Écru", price: "45 €", tag: "En stock" },
-          { name: "Sac Cuir Camel", price: "89 €", tag: "Best-seller" },
+          { name: "Interface Web & Mobile", price: "60 FPS", tag: "Fluide" },
+          { name: "Design & Expérience", price: "< 1 sec", tag: "Sur mesure" },
         ],
-        cartTotal: "134 €",
-        checkoutLabel: "Payer par carte / Mobile Money",
+        cartTotal: "MIKE · Branche MIKE Digital",
+        checkoutLabel: "Voir nos créations",
       },
     },
     marquee: {
@@ -533,12 +634,14 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
       directNote: "Gratuit · Sans engagement · Réponse sous 24 h",
     },
     footer: {
-      tagline: "Sites vitrines & boutiques en ligne pour commerçants indépendants.",
+      tagline:
+        "MIKE — Entreprise fondée et dirigée par Koné Massapi Béni Israël Élisé. Branche numérique : MIKE Digital.",
       email: "contact@mikedigital.com",
       whatsapp: "",
-      copyright: "© Mike Digital — Tous droits réservés.",
+      copyright: "© MIKE — Tous droits réservés.",
     },
     payment: DEFAULT_PAYMENT_SETTINGS,
+    aboutLegal: DEFAULT_ABOUT_LEGAL,
   },
 };
 
@@ -572,14 +675,23 @@ export function mergeSiteConfig(partial: Partial<SiteConfigData> | null | undefi
             bg: typeof c.logoStyle?.bg === "string" ? c.logoStyle.bg : base.content.logoStyle!.bg,
           },
           nav: { ...base.content.nav, ...(c.nav ?? {}) },
-          hero: {
-            ...base.content.hero,
-            ...(c.hero ?? {}),
-            previewCard: {
-              ...base.content.hero.previewCard,
-              ...(c.hero?.previewCard ?? {}),
-            },
-          },
+          hero: (() => {
+            const rawPreview = c.hero?.previewCard;
+            const isLegacyStorePreview =
+              !rawPreview ||
+              /boutique officielle|maison awa/i.test(rawPreview.storeName ?? "") ||
+              /payer par carte/i.test(rawPreview.checkoutLabel ?? "");
+            return {
+              ...base.content.hero,
+              ...(c.hero ?? {}),
+              previewCard: isLegacyStorePreview
+                ? base.content.hero.previewCard
+                : {
+                    ...base.content.hero.previewCard,
+                    ...rawPreview,
+                  },
+            };
+          })(),
           marquee: { ...base.content.marquee, ...(c.marquee ?? {}) },
           problemSolution: {
             ...base.content.problemSolution,
@@ -651,8 +763,57 @@ export function mergeSiteConfig(partial: Partial<SiteConfigData> | null | undefi
               ...(c.finalCta?.errors ?? {}),
             },
           },
-          footer: { ...base.content.footer, ...(c.footer ?? {}) },
+          footer: (() => {
+            const rawFooter = c.footer;
+            const hasLegacyFooter =
+              !rawFooter ||
+              /entreprise mike/i.test(rawFooter.tagline ?? "") ||
+              /entreprise mike/i.test(rawFooter.copyright ?? "") ||
+              /©\s*mike digital/i.test(rawFooter.copyright ?? "");
+            const nextTagline = hasLegacyFooter
+              ? base.content.footer.tagline
+              : (rawFooter.tagline ?? base.content.footer.tagline).replace(
+                  /Koné Massapy/gi,
+                  "Koné Massapi Béni Israël Élisé"
+                );
+            return {
+              ...base.content.footer,
+              ...(rawFooter ?? {}),
+              tagline: nextTagline,
+              copyright: hasLegacyFooter ? base.content.footer.copyright : rawFooter.copyright,
+            };
+          })(),
           payment: { ...base.content.payment!, ...(c.payment ?? {}) },
+          aboutLegal: (() => {
+            const rawAL = c.aboutLegal;
+            const isLegacyAL =
+              !rawAL ||
+              /entreprise mike/i.test(rawAL.companyName ?? "") ||
+              rawAL.ownerName === "Mike";
+            if (isLegacyAL) {
+              return base.content.aboutLegal!;
+            }
+            const fixFounder = (val: string | undefined, fallback: string) =>
+              (val ?? fallback).replace(/Koné Massapy/gi, "Koné Massapi Béni Israël Élisé");
+            return {
+              ...base.content.aboutLegal!,
+              ...rawAL,
+              ownerName: fixFounder(rawAL.ownerName, base.content.aboutLegal!.ownerName),
+              historyBody: fixFounder(rawAL.historyBody, base.content.aboutLegal!.historyBody),
+              founderWordHeading: fixFounder(
+                rawAL.founderWordHeading,
+                base.content.aboutLegal!.founderWordHeading
+              ),
+              founderWordBody: fixFounder(
+                rawAL.founderWordBody,
+                base.content.aboutLegal!.founderWordBody
+              ),
+              branches:
+                Array.isArray(rawAL.branches) && rawAL.branches.length > 0
+                  ? rawAL.branches
+                  : base.content.aboutLegal!.branches,
+            };
+          })(),
         }
       : base.content,
   };

@@ -64,8 +64,8 @@ export function Navbar({ onNavigate }: NavbarProps) {
               <BrandMark config={config} />
             </a>
 
-            {/* Links (Desktop/Tablet) */}
-            <nav aria-label="Navigation principale" className="hidden md:flex items-center gap-3.5 lg:gap-7">
+            {/* Links (Desktop >= 1024px) */}
+            <nav aria-label="Navigation principale" className="hidden lg:flex items-center gap-6 xl:gap-7">
               {nav.links.map((link) => {
                 const isActive = !link.href.startsWith("#") && pathname === link.href;
                 return (
@@ -74,7 +74,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                     href={link.href}
                     aria-current={isActive ? "page" : undefined}
                     onClick={(e) => handleLinkClick(e, link.href)}
-                    className={`text-[13px] lg:text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 py-2 ${
+                    className={`text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 py-2 ${
                       isActive ? "text-[#3B5BFF]" : "text-[#6B6B72] hover:text-[#0E0E10]"
                     }`}
                   >
@@ -84,7 +84,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
               })}
             </nav>
 
-            {/* Primary CTA (solide à l'intérieur de la navbar pour éviter tout glass imbriqué) + Mobile Burger */}
+            {/* Primary CTA + Mobile/Tablet Burger */}
             <div className="flex items-center gap-2 shrink-0">
               <a
                 href="/commencer"
@@ -100,7 +100,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                 aria-label="Ouvrir le menu"
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-nav-drawer"
-                className="btn-touch md:hidden inline-flex items-center justify-center rounded-full bg-[#0E0E10] text-white p-2.5 cursor-pointer"
+                className="btn-touch lg:hidden inline-flex items-center justify-center rounded-full bg-[#0E0E10] text-white p-2.5 cursor-pointer"
               >
                 <Menu size={20} />
               </button>

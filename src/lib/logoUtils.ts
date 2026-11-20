@@ -1,4 +1,4 @@
-const MAX_LOGO_LENGTH = 175000;
+const MAX_LOGO_LENGTH = 700000;
 
 export function isSafeImageSrc(src: string | undefined | null): boolean {
   const trimmed = String(src ?? "").trim();
@@ -120,12 +120,11 @@ export async function processLogoFile(file: File): Promise<string> {
 
     const encoded = `data:image/svg+xml;utf8,${encodeURIComponent(cleaned)}`;
     if (encoded.length > MAX_LOGO_LENGTH) {
-      throw new Error("Le SVG est trop volumineux (max ~150 Ko).");
+      throw new Error("Le SVG est trop volumineux (max ~680 Ko).");
     }
     return encoded;
   }
 
-  // Raster image: resize cleanly via offscreen canvas to preserve crispness under Firestore size limit
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
@@ -133,6 +132,7 @@ export async function processLogoFile(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 
+  // Vérifier que l'image est valide
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -140,10 +140,16 @@ export async function processLogoFile(file: File): Promise<string> {
     image.src = dataUrl;
   });
 
-  const maxDim = 360;
+  // Si le logo tient dans la limite HD (jusqu'à ~700 Ko encodés), on le garde TEL QUEL sans aucune compression ni réduction
+  if (dataUrl.length <= MAX_LOGO_LENGTH) {
+    return dataUrl;
+  }
+
+  // Sinon, léger ajustement HD uniquement pour respecter la limite Firestore (1 Mo par document)
+  const maxDim = 1280;
   const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-  const w = Math.max(1, Math.round((img.width || 120) * scale));
-  const h = Math.max(1, Math.round((img.height || 120) * scale));
+  const w = Math.max(1, Math.round((img.width || 400) * scale));
+  const h = Math.max(1, Math.round((img.height || 400) * scale));
 
   const canvas = document.createElement("canvas");
   canvas.width = w;
@@ -156,15 +162,15 @@ export async function processLogoFile(file: File): Promise<string> {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, 0, 0, w, h);
 
-  let out = canvas.toDataURL("image/webp", 0.9);
-  if (!out.startsWith("data:image/webp") || out.length > MAX_LOGO_LENGTH) {
-    out = canvas.toDataURL("image/png");
+  let out = canvas.toDataURL("image/png");
+  if (out.length > MAX_LOGO_LENGTH) {
+    out = canvas.toDataURL("image/webp", 0.96);
   }
   if (out.length > MAX_LOGO_LENGTH) {
-    out = canvas.toDataURL("image/webp", 0.72);
+    out = canvas.toDataURL("image/webp", 0.88);
   }
   if (out.length > MAX_LOGO_LENGTH) {
-    throw new Error("Logo trop lourd après compression. Essaie un fichier plus léger.");
+    throw new Error("Logo trop volumineux (même en HD). Choisis un fichier sous ~700 Ko.");
   }
 
   return out;
@@ -274,25 +280,25 @@ export function drawCroppedLogoToCanvas(
 }
 
 export function exportCroppedLogo(img: HTMLImageElement, opts: LogoCropOptions): string {
-  const maxSide = 420;
+  const maxSide = 1200;
   const aspect = Math.max(0.3, Math.min(4, opts.aspect || 1));
-  const outW = aspect >= 1 ? maxSide : Math.max(60, Math.round(maxSide * aspect));
-  const outH = aspect >= 1 ? Math.max(60, Math.round(maxSide / aspect)) : maxSide;
+  const outW = aspect >= 1 ? maxSide : Math.max(120, Math.round(maxSide * aspect));
+  const outH = aspect >= 1 ? Math.max(120, Math.round(maxSide / aspect)) : maxSide;
 
   const canvas = document.createElement("canvas");
   canvas.width = outW;
   canvas.height = outH;
   drawCroppedLogoToCanvas(canvas, img, outW, outH, opts);
 
-  let out = canvas.toDataURL("image/webp", 0.92);
-  if (!out.startsWith("data:image/webp") || out.length > MAX_LOGO_LENGTH) {
-    out = canvas.toDataURL("image/png");
+  let out = canvas.toDataURL("image/png");
+  if (out.length > MAX_LOGO_LENGTH) {
+    out = canvas.toDataURL("image/webp", 0.96);
   }
   if (out.length > MAX_LOGO_LENGTH) {
-    out = canvas.toDataURL("image/webp", 0.78);
+    out = canvas.toDataURL("image/webp", 0.88);
   }
   if (out.length > MAX_LOGO_LENGTH) {
-    throw new Error("Le logo recadré est trop lourd. Réduis légèrement la zone ou le fichier.");
+    throw new Error("Le logo recadré dépasse la limite autorisée (~700 Ko).");
   }
   return out;
 }
